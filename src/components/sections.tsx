@@ -589,9 +589,17 @@ export async function AwardsSection() {
         {awards.map((a) => {
           const repo = repos.find((r) => r.html_url === a.proof);
           const back = a.proof || a.story ? { story: a.story, repoName: repo?.name, repoDescription: repo?.description, language: repo?.language, href: a.proof } : undefined;
+          const photo = a.image ? findPublicImage(`certs/${a.image}`) : null;
           return (
-            <li key={a.title}>
-              <AwardCard title={a.title} org={a.org} back={back} />
+            <li key={a.title} className="flex items-center">
+              <div className="min-w-0 flex-1">
+                <AwardCard title={a.title} org={a.org} back={back} />
+              </div>
+              {photo && (
+                <div className="pr-4">
+                  <LightboxButton src={photo} alt={`${a.title} certificate`} label="Certificate" />
+                </div>
+              )}
             </li>
           );
         })}

@@ -443,12 +443,14 @@ export const showcaseRepos = ["ros2-safety-lint", "OpenSwarm", "SBI_Hack", "Tech
 // `proof` links the code or post behind each award. `story` (optional) is one line on what the team built;
 // it shows on the back of the award card, in place of the repo's GitHub description.
 // category: "win" counts toward the resume's "Hackathon Winner (5×)"; "ideathon" and "recognition" do not.
-export type Award = { title: string; org: string; category: "win" | "ideathon" | "recognition"; proof?: string; story?: string };
+// image: file name (without extension) in public/certs/, shown with a "Certificate" button.
+export type Award = { title: string; org: string; category: "win" | "ideathon" | "recognition"; proof?: string; story?: string; image?: string };
 
 export const awards: Award[] = [
   {
     title: "Winner — Excavate Composit",
     org: "IIT Kharagpur", category: "win",
+    image: "award-excavate-composit",
     proof: "https://github.com/SohamWalam11/Excavate-25",
     story: "Excavation prediction models: regression at R² 0.798, a Random Forest classifier at 90%, and a neural network that lifted accuracy to 92%.",
   },
@@ -456,6 +458,7 @@ export const awards: Award[] = [
   {
     title: "Winner — ByteVerse 7.0",
     org: "NIT Patna", category: "win",
+    image: "award-byteverse",
     proof: "https://github.com/SohamWalam11/ByteVerse",
     story: "A public legal-query chatbot and website built in 24 hours on Llama 4 Scout, with a Streamlit front end.",
   },
@@ -481,8 +484,14 @@ export const awards: Award[] = [
     org: "With college teammates", category: "recognition",
     story: "A PPE detection and smart attendance system: flags missing safety gear in real time and tracks attendance with face recognition.",
   },
+  {
+    title: "Participant — HackForge 2025 (sustainability hackathon)",
+    org: "MPSTME, Mumbai · team Breachers",
+    category: "recognition",
+    image: "award-hackforge",
+  },
   { title: "Selected contributor — Winter of Code Social (WOCS)", org: "Open-source program", category: "recognition" },
-  { title: "Ideathon Finalist — Tryst'25", org: "IIT Delhi", category: "ideathon" },
+  { title: "Ideathon Finalist — Tryst'25", org: "IIT Delhi", category: "ideathon", image: "award-tryst-iit-delhi" },
   { title: "Ideathon Finalist — FOSS'25", org: "NMIMS Mumbai", category: "ideathon" },
 ];
 
@@ -494,19 +503,31 @@ export type Certification = { title: string; org: string; date: string; image?: 
 export const certifications: Certification[] = [
   { title: "HackerRank Orchestrate — 16th Place", org: "HackerRank", date: "May 2026", image: "cert-hackerrank-orchestrate" },
   { title: "Supercontributor", org: "Hugging Face", date: "", image: "cert-huggingface-supercontributor", logo: "/logos/huggingface.svg" },
+  { title: "Introduction to Data Science", org: "Simplilearn SkillUp", date: "Jul 2025", image: "cert-simplilearn-intro-data-science" },
+  { title: "CS205: Building with Artificial Intelligence", org: "Saylor Academy", date: "Jul 2025", image: "cert-saylor-building-with-ai" },
+  { title: "Generative AI with Diffusion Models", org: "AWS Training & Certification", date: "Jul 2025", image: "cert-aws-genai-diffusion" },
+  { title: "Developing Machine Learning Solutions", org: "AWS Training & Certification", date: "Jul 2025", image: "cert-aws-developing-ml-solutions" },
+  { title: "Optimizing Foundation Models", org: "AWS Training & Certification", date: "Jul 2025", image: "cert-aws-optimizing-foundation-models" },
+  { title: "Data Engineering on AWS — Foundations", org: "AWS Training & Certification", date: "Jul 2025", image: "cert-aws-data-engineering" },
+  { title: "SQL (Intermediate)", org: "HackerRank", date: "Jul 2025", image: "cert-hackerrank-sql-intermediate" },
+  { title: "Python (Basic)", org: "HackerRank", date: "Jul 2025", image: "cert-hackerrank-python-basic" },
   { title: "Data Science & Analytics", org: "HP LIFE", date: "Jun 2025", image: "cert-data-science-analytics-hp" },
-  { title: "PyTorch", org: "OpenCV", date: "Apr 2025", image: "cert-pytorch" },
+  { title: "AWS Academy Cloud Foundations", org: "AWS Academy", date: "Apr 2025", image: "cert-aws-cloudfoundations" },
+  { title: "PyTorch Bootcamp", org: "OpenCV University", date: "Apr 2025", image: "cert-pytorch" },
   { title: "Generative AI — Google Cloud Skills Boost", org: "Google", date: "Apr 2025", image: "cert-generative-ai" },
-  { title: "AWS Cloud Foundations", org: "Amazon Web Services", date: "Apr 2025", image: "cert-aws-cloudfoundations" },
   { title: "Model Training in MLflow", org: "Microsoft Azure", date: "Apr 2025" },
   { title: "Automated Machine Learning", org: "Microsoft Azure", date: "Apr 2025" },
+  { title: "Solutions Architecture Job Simulation", org: "AWS APAC · Forage", date: "Mar 2025", image: "cert-aws-solution-architecture" },
+  { title: "Data Science Job Simulation", org: "BCG X · Forage", date: "Mar 2025", image: "cert-bcgx-data-science" },
+  { title: "Data Analytics Job Simulation", org: "Deloitte · Forage", date: "Mar 2025", image: "cert-deloitte-data-analytics" },
   { title: "TensorFlow-Keras Bootcamp", org: "OpenCV University", date: "Mar 2025", image: "cert-tensorflow-keras" },
   { title: "IIT Delhi Ideathon", org: "TRYST, IIT Delhi", date: "Mar 2025", image: "cert-iit-delhi-ideathon" },
   { title: "Power BI", org: "Microsoft Azure", date: "Mar 2025", logo: "/logos/powerbi.png" },
-  { title: "Solutions Architecture Job Simulation", org: "AWS APAC · Forage", date: "Feb 2025", image: "cert-aws-solution-architecture" },
-  { title: "Data Science Job Simulation", org: "BCG X", date: "2025" },
-  { title: "Data Analytics Job Simulation", org: "Deloitte", date: "2025" },
-  { title: "ArcGIS", org: "", date: "" },
+  { title: "Python 101: Code Your First Project (webinar)", org: "PreGrad", date: "Mar 2025", image: "cert-pregrad-python-101" },
+  { title: "Understanding Gen AI (webinar)", org: "PreGrad", date: "Mar 2025", image: "cert-pregrad-genai-webinar" },
+  { title: "Machine Learning Bootcamp", org: "S4DS", date: "Aug 2024", image: "cert-s4ds-ml-bootcamp" },
+  { title: "Python and AI Bootcamp", org: "DevTown", date: "Oct 2023", image: "cert-devtown-python-ai" },
+  { title: "ArcGIS Pro Customization with Python & ArcPy", org: "Yo4GIS", date: "", image: "cert-arcgis" },
   { title: "Describe Cloud Computing", org: "", date: "" },
   { title: "Describe Cloud Service Types", org: "", date: "" },
 ];
