@@ -756,14 +756,12 @@ export async function BentoSection() {
 }
 
 /**
- * Skills by year: for each stack skill, how many roles (active that year) and projects (from that year)
- * list it as a tag or mention it in their text. Built only from data already on the site.
+ * Stack by year: one column per year with the skills used that year (in roles active that year,
+ * projects from that year, or certifications earned that year). Skills used for the first time
+ * that year are marked "new". Built only from data already on the site.
  */
 export function SkillsOverTime() {
   const now = new Date().getUTCFullYear();
-  const years: number[] = [];
-  for (let y = Math.floor(toMonth(educationList[0].period.split("–")[0]) / 12); y <= now; y++) years.push(y);
-
   const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const mentions = (skill: string, tags: string[], text: string) =>
     tags.some((t) => t.toLowerCase() === skill.toLowerCase()) || new RegExp(`(^|[^A-Za-z0-9])${escape(skill)}([^A-Za-z0-9]|$)`, "i").test(text);
@@ -774,59 +772,75 @@ export function SkillsOverTime() {
         const [from, to] = p.period.split("–");
         const fromY = Math.floor(toMonth(from) / 12);
         const toY = /present/i.test(to) ? now : Math.floor(toMonth(to) / 12);
-        return { label: e.company, years: years.filter((y) => y >= fromY && y <= toY), tags: p.skills, text: p.bullets.join(" ") };
+        return { label: e.company, years: Array.from({ length: toY - fromY + 1 }, (_, i) => fromY + i), tags: p.skills, text: p.bullets.join(" ") };
       }),
     ),
     ...projects.map((p) => ({ label: p.title, years: [Number(p.year)], tags: p.stack, text: [p.tagline, ...p.description].join(" ") })),
+    ...certifications
+      .filter((c) => Number.isFinite(toMonth(c.date)))
+      .map((c) => ({ label: c.title, years: [Math.floor(toMonth(c.date) / 12)], tags: [], text: `${c.title} ${c.org}` })),
   ];
 
-  const rows = techStack
-    .flatMap((g) => g.items)
-    .map((skill) => {
-      const used = sources.filter((s) => mentions(skill, s.tags, s.text));
-      const perYear = years.map((y) => used.filter((s) => s.years.includes(y)));
-      return { skill, perYear, first: perYear.findIndex((u) => u.length > 0), total: used.length };
-    })
-    .filter((r) => r.total > 0)
-    .sort((a, b) => a.first - b.first || b.total - a.total);
-  const max = Math.max(1, ...rows.flatMap((r) => r.perYear.map((u) => u.length)));
+  const skills = techStack.flatMap((g) => g.items);
+  const byYear = new Map<number, { skill: string; from: string[] }[]>();
+  for (const skill of skills) {
+    for (const s of sources.filter((src) => mentions(skill, src.tags, src.text))) {
+      for (const y of s.years) {
+        const list = byYear.get(y) ?? [];
+        const entry = list.find((e) => e.skill === skill);
+        if (entry) entry.from.push(s.label);
+        else list.push({ skill, from: [s.label] });
+        byYear.set(y, list);
+      }
+    }
+  }
+  // Every year from the first one, so gaps (e.g. a year of coursework only) still show.
+  const first = Math.min(...byYear.keys());
+  const years = Array.from({ length: now - first + 1 }, (_, i) => first + i);
+  const certsIn = (y: number) => certifications.filter((c) => Math.floor(toMonth(c.date) / 12) === y);
+  const seen = new Set<string>();
+  const columns = years.map((y) => {
+    const list = (byYear.get(y) ?? []).sort((a, b) => b.from.length - a.from.length || a.skill.localeCompare(b.skill));
+    const items = list.map((e) => ({ ...e, isNew: !seen.has(e.skill) }));
+    items.forEach((e) => seen.add(e.skill));
+    return { year: y, items, newCount: items.filter((e) => e.isNew).length, certs: certsIn(y) };
+  });
 
   return (
-    <Section id="skills-over-time" title="Skills over time">
-      <div className="overflow-x-auto p-4">
-        <table className="w-full border-separate border-spacing-1 text-xs">
-          <caption className="mb-2 text-left text-muted-foreground">Roles and projects using each skill, by year. Hover a cell for details.</caption>
-          <thead>
-            <tr>
-              <th scope="col" className="text-left font-normal text-muted-foreground">Skill</th>
-              {years.map((y) => (
-                <th key={y} scope="col" className="w-16 font-mono font-normal text-muted-foreground">{y}</th>
+    <Section id="skills-over-time" title="Stack by year">
+      <p className="px-4 pt-4 text-sm text-muted-foreground">
+        Skills used each year in roles, projects and certifications. <span className="font-medium text-foreground">New</span> marks the first year a skill appears. Hover a skill to see where it was used.
+      </p>
+      <div className={`mt-4 grid gap-px border-t bg-edge p-px sm:grid-cols-2 ${["", "lg:grid-cols-1", "lg:grid-cols-2", "lg:grid-cols-3", "lg:grid-cols-4", "lg:grid-cols-5"][Math.min(columns.length, 5)]}`}>
+        {columns.map((c) => (
+          <div key={c.year} className="bg-background p-4">
+            <div className="mb-3 flex items-baseline justify-between">
+              <p className="font-mono text-lg font-semibold">{c.year}</p>
+              <p className="text-[11px] text-muted-foreground">
+                {c.items.length ? `${c.items.length} skill${c.items.length > 1 ? "s" : ""}` : "Coursework"}{c.newCount ? ` · ${c.newCount} new` : ""}
+              </p>
+            </div>
+            <ul className="flex flex-wrap gap-1.5">
+              {c.items.map((e) => (
+                <li
+                  key={e.skill}
+                  title={`${e.skill} in ${c.year}: ${[...new Set(e.from)].join(", ")}`}
+                  className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[11px] ${e.isNew ? "border-accent/60 bg-accent/10 text-foreground" : "bg-muted/40 text-muted-foreground"}`}
+                >
+                  <TechIcon name={e.skill} className="size-3" />
+                  {e.skill}
+                  {e.isNew && <span className="text-[9px] font-semibold tracking-wide text-accent uppercase">new</span>}
+                </li>
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.skill}>
-                <th scope="row" className="pr-2 text-left font-normal whitespace-nowrap">
-                  <span className="inline-flex items-center gap-1.5">
-                    <TechIcon name={r.skill} className="size-3" />
-                    {r.skill}
-                  </span>
-                </th>
-                {r.perYear.map((u, i) => (
-                  <td
-                    key={years[i]}
-                    title={u.length ? `${r.skill} in ${years[i]}: ${u.map((s) => s.label).join(", ")}` : `${r.skill}: not used in ${years[i]}`}
-                    className="h-5 rounded-sm"
-                    style={{ background: u.length ? `color-mix(in oklch, var(--accent) ${25 + (u.length / max) * 75}%, transparent)` : "var(--muted)" }}
-                  >
-                    <span className="sr-only">{u.length}</span>
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+            </ul>
+            {c.certs.length > 0 && (
+              <p className="mt-3 border-t pt-2 text-[11px] leading-snug text-muted-foreground">
+                <span className="font-medium text-foreground">{c.certs.length} certificate{c.certs.length > 1 ? "s" : ""}:</span>{" "}
+                {c.certs.map((x) => x.title).join(" · ")}
+              </p>
+            )}
+          </div>
+        ))}
       </div>
     </Section>
   );
