@@ -4,6 +4,7 @@ import { ArrowRight, Command, Copy, FileText, Moon, Search, Shuffle, TerminalSqu
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 export type CommandItem = {
   group: string;
@@ -121,7 +122,9 @@ export function CommandMenu({ items, email }: { items: CommandItem[]; email: str
         </kbd>
       </button>
 
-      {open && (
+      {/* Portal to <body>: the header uses backdrop-blur, which would otherwise trap this
+          full-screen overlay inside the header's box. */}
+      {open && createPortal(
         <div
           className="fixed inset-0 z-[100] flex items-start justify-center bg-black/40 px-4 pt-[15vh] backdrop-blur-sm"
           onMouseDown={() => setOpen(false)}
@@ -174,14 +177,17 @@ export function CommandMenu({ items, email }: { items: CommandItem[]; email: str
               })}
             </ul>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
 
-      {toast && (
-        <div role="status" className="fixed bottom-6 left-1/2 z-[110] -translate-x-1/2 rounded-md border bg-background px-3 py-2 text-sm shadow-lg">
-          {toast}
-        </div>
-      )}
+      {toast &&
+        createPortal(
+          <div role="status" className="fixed bottom-6 left-1/2 z-[110] -translate-x-1/2 rounded-md border bg-background px-3 py-2 text-sm shadow-lg">
+            {toast}
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
