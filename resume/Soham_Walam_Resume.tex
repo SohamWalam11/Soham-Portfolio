@@ -1,0 +1,209 @@
+\documentclass[a4paper,10pt]{article}
+
+% ---------- PACKAGES ----------
+\ifdefined\XeTeXversion
+  % XeTeX/Tectonic: same Latin Modern look, but with fi/fl ligatures off so ATS parsers read
+  % "certificates", not "certiﬁcates", and no hyphenation (pdfLaTeX's font expansion avoids it there).
+  \usepackage{fontspec}
+  \setmainfont{lmroman10}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic, Ligatures=NoCommon]
+  \setmonofont{lmmono10}[Extension=.otf, UprightFont=*-regular]
+  \hyphenpenalty=10000
+  \exhyphenpenalty=10000
+\else
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+\fi
+\usepackage[
+    top=0.32in,
+    bottom=0.30in,
+    left=0.50in,
+    right=0.50in
+]{geometry}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{microtype}
+
+% ---------- GLOBAL FORMATTING ----------
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+
+\renewcommand{\baselinestretch}{1.0}
+\urlstyle{same}
+
+\hypersetup{
+    colorlinks=true,
+    urlcolor=black,
+    linkcolor=black
+}
+
+% ---------- BULLET FORMATTING ----------
+\setlist[itemize]{
+    leftmargin=1.4em,
+    itemsep=0pt,
+    parsep=0pt,
+    topsep=1.5pt,
+    partopsep=0pt
+}
+
+% ---------- SECTION FORMATTING ----------
+\titleformat{\section}
+    {\large\bfseries\uppercase}
+    {}{0em}{}[\titlerule]
+
+\titlespacing{\section}
+    {0pt}{0.4em}{0.25em}
+
+% ---------- DOCUMENT ----------
+\begin{document}
+
+\fontsize{9.6}{11.3}\selectfont
+
+% ---------- HEADER ----------
+\begin{center}
+    {\fontsize{21}{24}\selectfont\textbf{Soham Walam}}\\[4pt]
+
+    +91 99871 63182 \;|\;
+    \href{mailto:soham.walam2005@gmail.com}{soham.walam2005@gmail.com}
+    \;|\;
+    \href{https://www.linkedin.com/in/soham-walam-b82446296/}{LinkedIn}
+    \;|\;
+    \href{https://github.com/SohamWalam11}{GitHub}
+    \;|\;
+    \href{https://portfolio-soham1.vercel.app/}{Portfolio}
+\end{center}
+
+\vspace{-5pt}
+
+% ---------- EDUCATION ----------
+\section{Education}
+
+\textbf{Dwarkadas J. Sanghvi College of Engineering}
+\hfill Mumbai, India\\
+\textit{B.Tech in Computer Science and Engineering -- Specialization in Data Science}
+\hfill Aug 2023 -- June 2027
+
+% ---------- EXPERIENCE ----------
+\section{Experience}
+
+\textbf{Full Stack AI Intern}
+\hfill Aug 2026 -- Present\\
+\textit{EduBridge Learning}
+\hfill Mumbai
+
+\begin{itemize}
+    \item Built core parts of \textbf{JREE}, a live job-readiness platform (FastAPI, Next.js, PostgreSQL, AWS S3), through its production release: college onboarding, proctored exam, AI interview, certificates and portals.
+
+    \item Designed college onboarding with AISHE register and GSTIN verification, principal and sales review, consent-based student invitations and MoU e-signing on Xodo Sign.
+
+    \item Engineered exam integrity through rule-based certification, proctoring signals, per-microphone noise thresholds, voice and identity gates, AI-tool guards and a locked desktop exam application.
+
+    \item Improved production reliability with power-cut exam recovery and 30-second interview video uploads to S3; integrated a signed partner result webhook with retries, Razorpay with UPI reconciliation, and SSO to SahiCareer.
+
+    \item Built a question import pipeline mapping \textbf{35.9k+ questions} to the exam blueprint, role-based skill scoring, and college report exports to PDF, Excel and Power BI.
+
+    \item Built \textbf{Riya}, a RAG chatbot grounded in help documentation and student records; proposed an in-house audio, text and camera interview scorer, improving benchmark performance against Gemini from \textbf{24/85 to 75/85}.
+
+    \item Initiated practical skills tests (breadboard, code sandbox), English LSRW scoring and a rough-work pad.
+\end{itemize}
+
+\textbf{AI \& ML Intern}
+\hfill July 2025 -- Aug 2025\\
+\textit{InLighnX Tech Global}
+\hfill Remote
+
+\begin{itemize}
+    \item Built biomedical imaging ML pipelines achieving \textbf{92\%} classification accuracy using TensorFlow and Keras.
+
+    \item Led Traffic Sign Prediction (\textbf{87\%}, classical ML + CNN) and demand forecasting (\textbf{88\%}) through feature engineering.
+\end{itemize}
+
+% ---------- TECHNICAL SKILLS ----------
+\section{Technical Skills}
+
+\textbf{Languages:} Python, Rust, TypeScript, JavaScript, SQL, Kotlin\\
+\textbf{Web \& Backend:} FastAPI, Next.js, React.js, Node.js, Express.js, Flask, PostgreSQL, Redis, AWS S3\\
+\textbf{Machine Learning:} PyTorch, TensorFlow, Keras, Scikit-Learn, Deep Learning, Model Evaluation, Feature Engineering\\
+\textbf{GenAI \& Agents:} RAG, LangChain, LangGraph, CrewAI, AutoGen, RAGAS, Qdrant, ChromaDB\\
+\textbf{Data \& BI:} Pandas, NumPy, SciPy, Plotly, Matplotlib, Power BI, Snowflake, Databricks, ETL Pipelines\\
+\textbf{Robotics \& DevOps:} ROS2, Gazebo, Nav2, LIDAR, Reinforcement Learning, Docker, Git, CI/CD, MLOps
+
+% ---------- PROJECTS ----------
+\section{Projects}
+
+\textbf{Meridian} |
+\textit{Kotlin, LangGraph, AI Agents, LLMs} |
+\href{https://github.com/SohamWalam11/Meridian}{\underline{Link}}
+\hfill 2026
+
+\begin{itemize}
+    \item Built an AI workspace of autonomous LLM agents for project planning, workflow orchestration and task execution; engineered a five-layer kernel and memory architecture (Qdrant, Redis, PostgreSQL) for persistent context.
+
+    \item Designed modular multi-agent reasoning pipelines with context management for scalable collaboration.
+\end{itemize}
+
+\textbf{VERITAS} |
+\textit{Python, Flutter SDK, ChromaDB, RAG, AI Governance} |
+\href{https://github.com/SohamWalam11/SBI_Hack}{\underline{Link}}
+\hfill 2026
+
+\begin{itemize}
+    \item Built compliance-first AI middleware and SDK for banking assistants with RAG, PII redaction and AI governance.
+
+    \item Built deterministic verification pipelines combining business-rule validation, regulatory compliance, evaluation metrics and trusted retrieval to reduce LLM hallucinations.
+
+    \item Deployed containerized services using Docker with Azure Cosmos DB backend for portable cloud deployment.
+\end{itemize}
+
+\textbf{ROS2-Based Agentic AI Autonomous Robot System} |
+\textit{Python, ROS2, Gazebo, CrewAI, AutoGen, RL}
+\hfill 2026
+
+\begin{itemize}
+    \item Designed a multi-agent robotics framework with Planner, Executor, Verifier and Reporter agents for autonomous task execution.
+
+    \item Linked natural-language task planning to ROS2 Nav2, LIDAR, camera and Gazebo for closed-loop navigation.
+\end{itemize}
+
+% ---------- OPEN SOURCE ----------
+\section{Open-Source Contributions}
+
+\textbf{HacktoberFest 2025} |
+\href{https://github.com/roboflow/supervision/pull/1988}{\underline{Link}}
+\hfill 2025
+
+\begin{itemize}
+    \item Merged feature contributions into Roboflow's Supervision computer vision library, implementing HEX$\leftrightarrow$RGBA color conversion utilities, validation APIs, documentation and unit tests to improve visualization workflows across annotation pipelines.
+
+    \item Optimized Mamba2 by replacing intermediate tensor ops with \texttt{einsum}, cutting inference memory overhead.
+\end{itemize}
+
+\textbf{ROSFix (Published Rust Crate)} |
+\textit{Rust, Rayon, Static Analysis, ROS2} |
+\href{https://crates.io/crates/rosfix}{\underline{Crates.io}} |
+\href{https://pypi.org/project/rosfix/}{\underline{PyPI}} |
+\href{https://huggingface.co/SohamW11/rosfix-assist}{\underline{Hugging Face}}
+\hfill 2026
+
+\begin{itemize}
+    \item Published a Rust static-analysis and auto-remediation CLI for ROS2 (crates.io, PyPI, Docker) with \textbf{128 rules in 21 agents}, detecting QoS drift, deadlocks, real-time allocation, lifecycle, launch-graph and security issues.
+
+    \item Built parallel scanning, verified auto-fixes, SARIF CI reporting, a GitHub Action and an LSP server; benchmarked on \textbf{38,917 files} across 12 ROS2 repositories at \textbf{18.68 ms/file}, detecting \textbf{161/161} injected faults.
+
+    \item Shipped a 1.3 KB learned fix ranker compiled into the binary, with weights on Hugging Face (\textbf{69.5\%} vs 54.1\% lexical accuracy, 4$\times$ fewer wrong picks); field study on \textbf{826} ROS2 Jazzy repositories found real bugs in webots\_ros2, flexbe and py\_trees\_ros.
+\end{itemize}
+
+% ---------- ACHIEVEMENTS ----------
+\section{Achievements}
+
+\textbf{Hackathon Winner (5$\times$):}
+Excavate Composit (IIT Kharagpur), Xtract 3.0 (DJ Sanghvi),
+ByteVerse 7.0 (NIT Patna), Tech-A-thon 2026 (Thadomal Shahani
+College of Engineering), HackerRank Orchestrate (Rank 16 Globally).
+
+\end{document}

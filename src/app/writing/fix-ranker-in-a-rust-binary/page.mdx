@@ -1,0 +1,28 @@
+import { PostLayout } from "@/components/post-layout";
+
+export const metadata = { title: "Shipping a 1.3 KB learned fix ranker inside a Rust binary" };
+
+<PostLayout slug="fix-ranker-in-a-rust-binary">
+
+ROSFix is a static-analysis and auto-remediation CLI for ROS 2. It has 128 rules spread across 21 agents, and many of those rules can suggest more than one fix. Picking the right one matters: a wrong fix is worse than no fix.
+
+## The problem
+
+Lexical matching, which picks the fix whose text looks most like the surrounding code, chose the right fix 54.1% of the time. That was not good enough to apply fixes automatically.
+
+## The approach
+
+I trained a small ranker and compiled its weights straight into the binary. The whole model is 1.3 KB, so ranking needs no network call, no runtime model and no extra install step. The weights are also published on [Hugging Face](https://huggingface.co/SohamW11/rosfix-assist).
+
+> TODO: describe the features the ranker uses, how you trained it, and how the weights are embedded (for example `include_bytes!`).
+
+## Results
+
+- 69.5% accuracy, against 54.1% for lexical matching.
+- 4× fewer wrong picks.
+
+Every suggested fix is still verified before ROSFix offers it.
+
+> TODO: add what surprised you, and what you would try next.
+
+</PostLayout>

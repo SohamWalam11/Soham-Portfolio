@@ -1,0 +1,29 @@
+import { PostLayout } from "@/components/post-layout";
+
+export const metadata = { title: "Grounding RAG over 3,581 SEBI regulatory documents" };
+
+<PostLayout slug="regulatory-rag">
+
+At Choice TechLab I built a production RAG backend for regulatory intelligence on AWS. In compliance work an answer without a source is useless, so grounding was the main requirement.
+
+## Ingestion
+
+3,581 SEBI regulatory documents go through Amazon S3, Textract, Step Functions and ECS/Fargate for OCR, validation, metadata extraction, chunking and embeddings.
+
+## Retrieval: vectors plus a graph
+
+Vector search in Milvus finds passages that mean the same thing. Regulations also refer to each other, so Amazon Neptune holds a graph of those relationships.
+
+> TODO: give an example question where the graph found something vector search missed.
+
+## Retrieval, reasoning, validation, citation
+
+Answers on Amazon Bedrock go through four steps: retrieve, reason, validate, then cite. Every answer points back to the source text it relies on.
+
+## Caching
+
+ElastiCache for Redis caches top-k retrieval results, which cuts repeated vector-search calls.
+
+> TODO: add the latency or cost difference the cache made.
+
+</PostLayout>

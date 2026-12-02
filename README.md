@@ -1,38 +1,40 @@
-# 💼 Soham's Portfolio Website
+# Soham Walam — Portfolio
 
-Welcome to my personal portfolio website — a modern, responsive, and interactive platform built to showcase my skills, projects, achievements, and professional journey.
+Personal portfolio of Soham Walam: Full Stack AI Engineer working on production AI systems, agentic AI and Rust tooling for ROS 2.
 
-![Screenshot](./main1.png) <!-- Replace with your actual screenshot path -->
+Built with Next.js 16, React 19, Tailwind CSS v4 and TypeScript.
 
----
+## Features
 
-# 🚀 Tech Stack
+- **Profile, experience, projects, awards and writing**, all driven by one data file: [`src/data/profile.ts`](src/data/profile.ts).
+- **Project pages** with step-through architecture diagrams and live stats (crates.io, PyPI, Hugging Face, GitHub).
+- **ROSFix demos**: a playground, launch-graph explorer and fix-ranker quiz that replay real `rosfix` output recorded on the sample workspaces in [`rosfix-sample/`](rosfix-sample/).
+- **"Ask about me" RAG chat**: hybrid retrieval (Gemini embeddings + BM25) over the site's data, with cited answers.
+- **Interactive extras**: path-planning cover (A*, Dijkstra, BFS, RRT), career timeline, skills heatmap, command menu (Ctrl+K), terminal (`` ` ``), keyboard shortcuts (`?`), recruiter view (`/recruiter`) and a hidden game.
+- **Private feedback form** that emails visitors' messages through Gmail.
 
-![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![TailwindCSS](https://img.shields.io/badge/TailwindCSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
-![shadcn/ui](https://img.shields.io/badge/shadcn/ui-%23111?style=for-the-badge&logo=vercel&logoColor=white)
-![Framer Motion](https://img.shields.io/badge/Framer--Motion-EFECF3?style=for-the-badge&logo=framer&logoColor=black)
-![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
+## Run locally
 
+```bash
+npm install
+cp .env.example .env.local   # then fill in the values you use
+npm run dev                  # http://localhost:3000
+```
 
-# 📂 Features
+| Variable | Used for |
+|---|---|
+| `GEMINI_API_KEY` | "Ask about me" answers and `npm run rag:index` |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Feedback form (Google App Password, not your Gmail password) |
+| `NEXT_PUBLIC_SITE_URL` | Absolute links in social preview images (optional on Vercel) |
 
-- ✨ **Hero Section** with animated typing effect & floating tech icons  
-- 🗃️ **Projects Showcase** with modal previews and source links  
-- 📑 **Skills** categorized using ShadCN Tabs  
-- 💼 **Internships & Work Experience** cards  
-- 📜 **Certifications and Achievements**  
-- 📬 **Contact Form** with social media links  
-- 🎯 Fully responsive and mobile-friendly design  
+Features whose variables are missing stay hidden.
 
- # Use:
- 
-| Technology        | Description                     |
-|-------------------|---------------------------------|
-| ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white) | Utility-first styling |
-| ![shadcn/ui](https://img.shields.io/badge/shadcn/ui-%23111?style=for-the-badge&logo=vercel&logoColor=white) | Beautiful component library |
-| ![Framer Motion](https://img.shields.io/badge/Framer--Motion-EFECF3?style=for-the-badge&logo=framer&logoColor=black) | Smooth animations |
-| ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white) | Deployment platform |
+## Updating content
 
+1. Edit [`src/data/profile.ts`](src/data/profile.ts) (and [`src/data/knowledge.ts`](src/data/knowledge.ts) for chatbot-only facts).
+2. Run `npm run rag:index` so the chatbot learns the changes.
+3. Replace `public/resume.pdf` when the resume changes.
 
+## Deploy
+
+Deployed on Vercel. Framework preset: **Next.js**. Add the environment variables above in the Vercel project settings.

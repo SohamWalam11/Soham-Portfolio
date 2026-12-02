@@ -1,0 +1,31 @@
+import { PostLayout } from "@/components/post-layout";
+
+export const metadata = { title: "What proctoring exams in real colleges taught me" };
+
+<PostLayout slug="proctoring-lessons">
+
+At EduBridge Learning I worked on JREE, a job-readiness platform that runs proctored exams and AI interviews for college students. Demos run on good laptops with fast internet. Real exams don't.
+
+## Microphones are not all the same
+
+A single noise threshold flagged some students constantly and missed others. We moved to per-microphone noise thresholds.
+
+> TODO: explain how a threshold is calibrated for each microphone.
+
+## Power cuts happen mid-exam
+
+We built power-cut exam recovery, so a student who loses power can resume instead of starting over.
+
+> TODO: describe what state is saved and how a resumed exam stays fair.
+
+## Uploading interview video on weak networks
+
+Interview video is uploaded to S3 in 30-second chunks rather than as one large file at the end.
+
+## Keeping exams honest
+
+Integrity comes from several layers together: rule-based certification, proctoring signals, voice and identity gates, AI-tool guards and a locked desktop exam application.
+
+> TODO: add one story where a layer caught something the others missed.
+
+</PostLayout>

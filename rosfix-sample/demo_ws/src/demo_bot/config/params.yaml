@@ -1,0 +1,11 @@
+scanner:
+  ros__parameters:
+    scan_rate: 20
+    frame_id: laser_link
+planner:
+  ros__parameters:
+    max_sped: 0.8
+    goal_tolerance: 0.2
+base:
+  ros__parameters:
+    wheel_radius: 0.05

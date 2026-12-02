@@ -1,0 +1,7 @@
+base:
+  ros__parameters:
+    max_lin_vel: 0.8
+    ctrl_freq: 30.0
+    goal_tol: 0.2
+    cmdvel_timeout: 0.3
+    odom_frme: odom

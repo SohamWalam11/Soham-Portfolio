@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.21 0.006 285.9);
+  --muted: oklch(0.967 0.001 286.4);
+  --muted-foreground: oklch(0.552 0.016 285.9);
+  --edge: oklch(0.92 0.004 286.3);
+  --stripe: oklch(0.92 0.004 286.3 / 0.9);
+  --accent: oklch(0.62 0.19 259.8);
+}
+
+.dark {
+  --background: oklch(0.141 0.005 285.8);
+  --foreground: oklch(0.967 0.001 286.4);
+  --muted: oklch(0.21 0.006 285.9);
+  --muted-foreground: oklch(0.705 0.015 286.1);
+  --edge: oklch(0.274 0.006 286);
+  --stripe: oklch(0.274 0.006 286 / 0.9);
+  --accent: oklch(0.7 0.15 255);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-edge: var(--edge);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  * {
+    border-color: var(--edge);
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 4rem;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--foreground);
+    color: var(--background);
+  }
+}
+
+@utility stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--stripe) 0 1px,
+    transparent 1px 8px
+  );
+}
+
+@utility dot-grid {
+  background-image: radial-gradient(var(--edge) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+/* Hide default marker on <details> */
+summary::-webkit-details-marker {
+  display: none;
+}
+summary {
+  list-style: none;
+}
+
+@keyframes flip-in {
+  from {
+    opacity: 0;
+    transform: translateY(60%);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.animate-flip-in {
+  animation: flip-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-flip-in {
+    animation: none;
+  }
+}
+
+/* Cursor spotlight on cards (position set by components/spotlight.tsx). */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-spotlight]:hover {
+    background-image: radial-gradient(
+      260px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      color-mix(in oklch, var(--accent) 12%, transparent),
+      transparent 70%
+    );
+  }
+}
+
+/* Print (recruiter view): plain black on white, no chrome. */
+@media print {
+  :root,
+  .dark {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.15 0 0);
+    --muted-foreground: oklch(0.35 0 0);
+    --edge: oklch(0.85 0 0);
+  }
+  .stripes {
+    display: none;
+  }
+}
