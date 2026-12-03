@@ -6,9 +6,9 @@ import type { Post } from "@/data/posts";
 const DAY = 86400;
 const HEADERS = { "User-Agent": "soham-portfolio (https://github.com/SohamWalam11)" };
 
-async function getJson<T>(url: string): Promise<T | null> {
+async function getJson<T>(url: string, revalidate = DAY): Promise<T | null> {
   try {
-    const res = await fetch(url, { headers: HEADERS, next: { revalidate: DAY } });
+    const res = await fetch(url, { headers: HEADERS, next: { revalidate } });
     if (!res.ok) return null;
     return (await res.json()) as T;
   } catch {
@@ -32,9 +32,24 @@ export async function getCrateStats(name: string) {
   };
 }
 
+// Same source as the shields.io /pypi/dm badge. pypistats keeps only ~180 days of daily history,
+// so the all-time total comes from pypi-tracker's record (stats/, synced daily by
+// .github/workflows/pypi-stats.yml). The live 180-day sum covers days the tracker hasn't synced yet.
+const TRACKER = "https://raw.githubusercontent.com/SohamWalam11/Soham-Portfolio/main/stats/public/packages";
+
 export async function getPypiStats(name: string) {
-  const data = await getJson<{ data: { last_month: number } }>(`https://pypistats.org/api/packages/${name}/recent`);
-  return data && { lastMonth: data.data.last_month };
+  const [recent, overall, tracked] = await Promise.all([
+    getJson<{ data: { last_month: number } }>(`https://pypistats.org/api/packages/${name}/recent`),
+    getJson<{ data: { downloads: number }[] }>(`https://pypistats.org/api/packages/${name}/overall?mirrors=false`),
+    getJson<{ recorded_downloads: number }>(`${TRACKER}/${name}/summary.json`),
+  ]);
+  if (!recent) return null;
+  const live = overall ? overall.data.reduce((sum, d) => sum + d.downloads, 0) : null;
+  const totals = [live, tracked?.recorded_downloads].filter((n): n is number => typeof n === "number");
+  return {
+    lastMonth: recent.data.last_month,
+    total: totals.length ? Math.max(...totals) : null,
+  };
 }
 
 export async function getHfModel(id: string) {
@@ -99,3 +114,16 @@ export async function getContributionTotal(user: string): Promise<number | null>
   const data = await getJson<{ total: Record<string, number> }>(`https://github-contributions-api.jogruber.de/v4/${user}?y=last`);
   return data?.total?.lastYear ?? null;
 }
+
+/** Latest commit on the most recently pushed public repo (refreshed hourly). */
+export async function getLatestCommit(user: string) {
+  const repo = await getLastPush(user);
+  if (!repo) return null;
+  const commits = await getJson<{ html_url: string; commit: { message: string; author: { date: string } } }[]>(
+    `https://api.github.com/repos/${user}/${repo.name}/commits?per_page=1`,
+    3600,
+  );
+  const c = commits?.[0];
+  return c ? { repo: repo.name, message: c.commit.message.split("\n")[0], url: c.html_url, date: c.commit.author.date } : null;
+}
+

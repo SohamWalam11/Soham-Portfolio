@@ -5,7 +5,12 @@ import { Analytics } from "@vercel/analytics/next";
 import { AskWidget } from "@/components/ask-widget";
 import { SiteTerminal, type TerminalData } from "@/components/site-terminal";
 import { Cover, Footer, Header, ProfileHeader } from "@/components/sections";
-import { TabNav } from "@/components/tab-nav";
+import { MobileTabBar, TabNav } from "@/components/tab-nav";
+import { Toaster } from "@/components/toaster";
+import { ContextMenu } from "@/components/context-menu";
+import { ContactSheet } from "@/components/contact-sheet";
+import { themeInitScript } from "@/lib/theme-init";
+import { ViewTransition } from "react";
 import { Sidebar } from "@/components/sidebar";
 import { ActivityTicker } from "@/components/activity-ticker";
 import { SectionMap } from "@/components/section-map";
@@ -32,6 +37,8 @@ const terminalData: TerminalData = {
 };
 import "./globals.css";
 
+const feedbackEnabled = Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
+
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
@@ -56,7 +63,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} font-sans`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className={`${geistSans.variable} ${geistMono.variable} pb-16 font-sans sm:pb-0`}>
+        <a href="#main" className="sr-only z-[200] rounded-md bg-foreground px-3 py-2 text-sm text-background focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
+          Skip to content
+        </a>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <AmbientRobot />
           <Header />
@@ -75,12 +88,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   <ProfileHeader />
                 </div>
                 <TabNav />
-                <main>{children}</main>
+                <main id="main" tabIndex={-1} className="outline-none">
+                  {/* Route changes crossfade (React view transitions; no animation where unsupported). */}
+                  <ViewTransition>{children}</ViewTransition>
+                </main>
                 <Separator />
                 <Footer />
               </div>
             </div>
           </div>
+          <MobileTabBar />
+          <Toaster />
+          <ContextMenu />
+          <ContactSheet email={profile.email} resume={profile.resume} calLink={profile.calLink} feedback={feedbackEnabled} />
           <SectionMap />
           <Spotlight />
           <Shortcuts />

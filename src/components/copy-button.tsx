@@ -2,6 +2,7 @@
 
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
+import { toast } from "@/lib/toast";
 
 /** Copies `value` and briefly shows a confirmation. Screen readers hear it via aria-live. */
 export function CopyButton({ value, label = "Copy", className = "" }: { value: string; label?: string; className?: string }) {
@@ -11,6 +12,7 @@ export function CopyButton({ value, label = "Copy", className = "" }: { value: s
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
+      toast("Copied to clipboard");
       setTimeout(() => setCopied(false), 1800);
     } catch {
       // Clipboard can be blocked (insecure context, permissions); fail quietly.

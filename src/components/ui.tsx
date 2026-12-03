@@ -8,7 +8,7 @@ export function Separator() {
 export function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id}>
-      <h2 className="border-b px-4 py-2 text-3xl font-semibold tracking-tight">{title}</h2>
+      <h2 className="border-b px-4 py-2.5 text-2xl font-semibold tracking-tight">{title}</h2>
       {children}
     </section>
   );
@@ -55,5 +55,37 @@ export function Bullets({ items }: { items: string[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Shimmering placeholder block (see .skeleton in globals.css). */
+export function Skeleton({ className = "" }: { className?: string }) {
+  return <div aria-hidden="true" className={`skeleton ${className}`} />;
+}
+
+/** Loading placeholder for a section whose data comes from a live API. */
+export function SectionSkeleton({ title, rows = 3 }: { title: string; rows?: number }) {
+  return (
+    <Section id={`loading-${title.toLowerCase().replace(/\s+/g, "-")}`} title={title}>
+      <div className="space-y-2 p-4" role="status" aria-label={`Loading ${title}`}>
+        {Array.from({ length: rows }, (_, i) => (
+          <Skeleton key={i} className={`h-4 ${i % 2 ? "w-2/3" : "w-full"}`} />
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+/** Shown when a live data source can't be reached, instead of silently hiding the section. */
+export function Unavailable({ what, href, linkLabel }: { what: string; href?: string; linkLabel?: string }) {
+  return (
+    <p className="p-4 text-sm text-muted-foreground">
+      {what} unavailable right now.{" "}
+      {href && (
+        <a href={href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-foreground">
+          {linkLabel ?? "See the source"}
+        </a>
+      )}
+    </p>
   );
 }

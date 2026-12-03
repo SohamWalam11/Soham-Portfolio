@@ -63,14 +63,14 @@ export function AskWidget() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="fixed right-4 bottom-4 z-50 flex items-center gap-2 rounded-full border bg-background px-4 py-2.5 text-sm font-medium shadow-lg transition-colors hover:bg-muted"
+          className="fixed right-4 bottom-20 sm:bottom-4 z-50 flex items-center gap-2 rounded-full border bg-background px-4 py-2.5 text-sm font-medium shadow-lg transition-colors hover:bg-muted"
         >
           <MessageCircle className="size-4" />
           Ask about me
         </button>
       )}
       {open && (
-        <div role="dialog" aria-label="Ask about Soham" className="fixed right-4 bottom-4 z-50 flex h-[28rem] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border bg-background shadow-2xl">
+        <div role="dialog" aria-label="Ask about Soham" className="fixed right-4 bottom-20 sm:bottom-4 z-50 flex h-[28rem] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border bg-background shadow-2xl">
           <div className="flex items-center justify-between border-b px-3 py-2">
             <div>
               <p className="text-sm font-medium">Ask about Soham</p>

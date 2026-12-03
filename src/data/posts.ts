@@ -10,7 +10,7 @@ export const posts: Post[] = [
     title: "Shipping a 1.3 KB learned fix ranker inside a Rust binary",
     summary: "How ROSFix picks between candidate fixes without a network call or a runtime model.",
     date: "2026-12-01",
-    draft: true,
+    draft: false,
   },
   {
     slug: "proctoring-lessons",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { IntroOverlay } from "@/components/intro-overlay";
 import { gridSearch, obstacleGrid, rrt, type Cell, type GridAlgo, type Point } from "@/lib/planners";
 
 const CELL = 14;
@@ -17,7 +18,7 @@ const MODES: { id: Mode; label: string }[] = [
  * Explored cells (or RRT's tree) are drawn faintly so the planners can be compared. Click to add
  * or remove walls. Static when the user prefers reduced motion.
  */
-export function RobotCover() {
+export function RobotCover({ intro }: { intro?: { name: string; title: string } }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [mode, setMode] = useState<Mode>("astar");
   const [stats, setStats] = useState("");
@@ -176,15 +177,21 @@ export function RobotCover() {
     const ro = new ResizeObserver(layout);
     ro.observe(canvas);
     canvas.addEventListener("click", onClick);
+    // Only animate while the cover is on screen.
+    const io = new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(raf);
+      if (e.isIntersecting && !reduced) raf = requestAnimationFrame(tick);
+    });
     if (!reduced) {
       canvas.addEventListener("pointermove", onMove);
-      raf = requestAnimationFrame(tick);
+      io.observe(canvas);
     }
     const themeObserver = new MutationObserver(draw);
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     return () => {
       cancelAnimationFrame(raf);
       cancelAnimationFrame(pending);
+      io.disconnect();
       ro.disconnect();
       themeObserver.disconnect();
       canvas.removeEventListener("pointermove", onMove);
@@ -196,6 +203,7 @@ export function RobotCover() {
   return (
     <div className="relative h-24 border-b sm:h-28 print:hidden">
       <canvas ref={canvasRef} className="absolute inset-0 size-full cursor-crosshair" aria-hidden="true" />
+      {intro && <IntroOverlay name={intro.name} title={intro.title} />}
       <div className="absolute right-2 bottom-2 flex items-center gap-2 rounded-md border bg-background/85 px-2 py-1 font-mono text-[10px] text-muted-foreground backdrop-blur">
         <div className="flex overflow-hidden rounded border" role="group" aria-label="Path planner">
           {MODES.map((m) => (

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Briefcase, FileText, GraduationCap, Mail, MapPin, UserRoundSearch } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
@@ -25,8 +26,7 @@ export function Sidebar() {
   return (
     <div className="flex flex-col">
       <div className="border-b p-5">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={profile.avatar} alt={profile.name} width={96} height={96} className="size-24 rounded-full ring-1 ring-edge ring-offset-2 ring-offset-background" />
+        <Image src={profile.avatar} alt={profile.name} width={96} height={96} loading="eager" fetchPriority="high" sizes="96px" className="size-24 rounded-full bg-muted ring-1 ring-edge ring-offset-2 ring-offset-background" />
         <h1 className="mt-4 flex items-center gap-1.5 text-2xl font-semibold tracking-tight">
           {profile.name}
           <VerifiedIcon className="size-4.5" />

@@ -1,6 +1,10 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import Image from "next/image";
 import Link from "next/link";
+import { ViewTransition } from "react";
+import { CountUp } from "@/components/count-up";
+import { ProjectPreview } from "@/components/project-preview";
 import { ArrowRight, ArrowUpRight, Award, BadgeCheck, Briefcase, FileText, GraduationCap, Mail, MapPin, Star } from "lucide-react";
 import { CommandMenu, type CommandItem } from "@/components/command-menu";
 import { AwardCard } from "@/components/award-card";
@@ -17,7 +21,9 @@ import { RobotCover } from "@/components/robot-cover";
 import { SkillExplorer, type SkillUse } from "@/components/skill-explorer";
 import { TechIcon } from "@/components/tech-icon";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Bullets, Collapsible, Section, Tag } from "@/components/ui";
+import { ThemePicker } from "@/components/theme-picker";
+import { ContactButton } from "@/components/contact-button";
+import { Bullets, Collapsible, Section, Tag, Unavailable } from "@/components/ui";
 import { postHref, visiblePosts } from "@/data/posts";
 import {
   awards,
@@ -29,8 +35,9 @@ import {
   projects,
   showcaseRepos,
   techStack,
+  testimonials,
 } from "@/data/profile";
-import { getContributionTotal, getCrateStats, getDevtoPosts, getLastPush, getPypiStats, getRepos, timeAgo } from "@/lib/live";
+import { getContributionTotal, getCrateStats, getDevtoPosts, getLastPush, getLatestCommit, getPypiStats, getRepos, timeAgo } from "@/lib/live";
 
 export function GitHubSection() {
   return (
@@ -74,6 +81,7 @@ export async function Header() {
             </a>
           ))}
           <ThemeToggle />
+          <ContactButton />
           <CommandMenu items={commandItems(crate?.version ?? null)} email={profile.email} />
         </nav>
       </div>
@@ -100,6 +108,7 @@ function commandItems(rosfixVersion: string | null): CommandItem[] {
   { group: "Actions", label: "Toggle theme", action: "toggle-theme" as const },
   { group: "Actions", label: "Open a random project", action: "random-project" as const },
   { group: "Actions", label: "Open terminal (`)", action: "open-terminal" as const },
+  { group: "Actions", label: "Contact Soham", action: "open-contact" as const },
   ...(rosfixVersion ? [{ group: "ROSFix", label: `rosfix --version: ${rosfixVersion} (crates.io)`, href: "https://crates.io/crates/rosfix" }] : []),
   { group: "ROSFix", label: "Copy: pip install rosfix", action: "copy" as const, value: "pip install rosfix" },
   { group: "ROSFix", label: "Copy: cargo install rosfix", action: "copy" as const, value: "cargo install rosfix" },
@@ -107,20 +116,22 @@ function commandItems(rosfixVersion: string | null): CommandItem[] {
 }
 
 export function Cover() {
-  return <RobotCover />;
+  return <RobotCover intro={{ name: profile.name, title: profile.roles[0] }} />;
 }
 
 export function ProfileHeader() {
   return (
     <div className="flex border-b">
       <div className="shrink-0 border-r p-1">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src={profile.avatar}
           alt={profile.name}
-          width={128}
-          height={128}
-          className="size-28 rounded-full ring-1 ring-edge ring-offset-2 ring-offset-background sm:size-36"
+          width={144}
+          height={144}
+          loading="eager"
+          fetchPriority="high"
+          sizes="(min-width: 640px) 144px, 112px"
+          className="size-28 rounded-full bg-muted ring-1 ring-edge ring-offset-2 ring-offset-background sm:size-36"
         />
       </div>
       <div className="flex flex-1 flex-col">
@@ -230,20 +241,27 @@ export function FeaturedWork() {
             key={p.slug}
             href={`/projects/${p.slug}`}
             data-spotlight
-            className={`group flex flex-col gap-3 border-b p-4 transition-colors hover:bg-muted/50 sm:border-b-0 ${i < featured.length - 1 ? "sm:border-r" : ""}`}
+            data-context-href={`/projects/${p.slug}`}
+            data-context-label={p.title}
+            className={`group relative flex flex-col gap-3 border-b p-4 transition-colors hover:bg-muted/50 sm:border-b-0 ${i < featured.length - 1 ? "sm:border-r" : ""}`}
           >
             <span className="font-mono text-[11px] text-muted-foreground">{p.kind}</span>
             <span className="flex items-center gap-1 font-semibold">
-              {p.title}
+              <ViewTransition name={`project-title-${p.slug}`}>
+                <span>{p.title}</span>
+              </ViewTransition>
               <ArrowUpRight className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </span>
             <span className="text-sm leading-snug text-muted-foreground">{p.tagline}</span>
             {p.featured && (
               <span className="mt-auto pt-2">
-                <span className="block font-mono text-2xl font-semibold tracking-tight">{p.featured.value}</span>
+                <span className="block font-mono text-2xl font-semibold tracking-tight">
+                  <CountUp value={p.featured.value} />
+                </span>
                 <span className="block text-xs text-muted-foreground">{p.featured.label}</span>
               </span>
             )}
+            <ProjectPreview slug={p.slug} />
           </Link>
         ))}
       </div>
@@ -290,7 +308,13 @@ export async function NowSection() {
 
 export async function ReposSection() {
   const repos = await getRepos(profile.githubUsername, showcaseRepos);
-  if (repos.length === 0) return null;
+  if (repos.length === 0) {
+    return (
+      <Section id="repos" title="Repositories">
+        <Unavailable what="Live repository data" href={profile.github} linkLabel="Browse on GitHub" />
+      </Section>
+    );
+  }
   return (
     <Section id="repos" title="Repositories">
       <div className="grid sm:grid-cols-2">
@@ -301,6 +325,8 @@ export async function ReposSection() {
             target="_blank"
             rel="noopener noreferrer"
             data-spotlight
+            data-context-href={r.html_url}
+            data-context-label={r.name}
             className={`group flex flex-col gap-2 border-b p-4 transition-colors hover:bg-muted/50 ${i % 2 === 0 ? "sm:border-r" : ""}`}
           >
             <span className="flex items-center gap-1 font-mono text-sm font-medium">
@@ -510,7 +536,7 @@ export function ProjectsSection() {
     <Section id="projects" title="Projects">
       <div className="divide-y">
         {projects.map((p, i) => (
-          <div key={p.title} className="p-4">
+          <div key={p.title} className="p-4" data-context-href={`/projects/${p.slug}`} data-context-label={p.title}>
             {p.links && <LinkChips links={p.links} className="mb-3 justify-end" />}
             <Collapsible
               defaultOpen={i === 0}
@@ -675,6 +701,9 @@ export function Footer() {
         Built by <span className="font-medium text-foreground">{profile.name}</span> with Next.js &amp; Tailwind CSS.
       </p>
       <p className="font-mono">© {new Date().getFullYear()} · {profile.location}</p>
+      <div className="mt-3">
+        <ThemePicker />
+      </div>
     </footer>
   );
 }
@@ -682,17 +711,18 @@ export function Footer() {
 /** Overview tiles: live, linked snapshots of what Soham is doing, with real numbers from public APIs. */
 export async function BentoSection() {
   const devtoUser = new URL(profile.devto).pathname.slice(1);
-  const [crate, pypi, contributions, posts] = await Promise.all([
+  const [crate, pypi, contributions, posts, commit] = await Promise.all([
     getCrateStats("rosfix"),
     getPypiStats("rosfix"),
     getContributionTotal(profile.githubUsername),
     getDevtoPosts(devtoUser),
+    getLatestCommit(profile.githubUsername),
   ]);
   const latest = [...posts].sort((a, b) => b.date.localeCompare(a.date))[0];
   const wins = awards.filter((a) => a.category === "win");
   const merged = openSource.find((o) => o.note.startsWith("Merged"));
 
-  const tiles: { href: string; external?: boolean; eyebrow: string; title: React.ReactNode; detail: React.ReactNode; wide?: boolean; full?: boolean }[] = [
+  const tiles: { href: string; external?: boolean; eyebrow: string; title: React.ReactNode; detail: React.ReactNode; wide?: boolean; full?: boolean; live?: boolean }[] = [
     {
       href: "/experience#experience",
       eyebrow: "Currently",
@@ -704,8 +734,11 @@ export async function BentoSection() {
       ? [{
           href: "/projects/rosfix",
           eyebrow: `ROSFix v${crate.version}`,
-          title: `${crate.downloads.toLocaleString("en-US")} downloads`,
-          detail: `crates.io total${pypi ? ` · ${pypi.lastMonth.toLocaleString("en-US")} on PyPI this month` : ""}`,
+          live: true,
+          title: `${(crate.downloads + (pypi?.total ?? 0)).toLocaleString("en-US")} downloads`,
+          detail: pypi?.total != null
+            ? `crates.io + PyPI · ${pypi.lastMonth.toLocaleString("en-US")} on PyPI this month`
+            : `crates.io total${pypi ? ` · ${pypi.lastMonth.toLocaleString("en-US")} on PyPI this month` : ""}`,
         }]
       : []),
     ...(contributions !== null
@@ -713,6 +746,7 @@ export async function BentoSection() {
           href: profile.github,
           external: true,
           eyebrow: "GitHub",
+          live: true,
           title: `${contributions.toLocaleString("en-US")} contributions`,
           detail: "in the last year",
         }]
@@ -726,24 +760,43 @@ export async function BentoSection() {
     ...(merged
       ? [{ href: merged.href ?? "/projects#open-source", external: true, eyebrow: "Open source", title: merged.title, detail: "Pull request merged" }]
       : []),
+    ...(commit
+      ? [{
+          href: commit.url,
+          external: true,
+          eyebrow: `Currently building · ${commit.repo}`,
+          title: commit.message,
+          detail: `Latest commit ${timeAgo(commit.date)}`,
+          full: true,
+          live: true,
+        }]
+      : []),
     ...(latest
       ? [{ href: latest.url ?? `/writing/${latest.slug}`, external: Boolean(latest.url), eyebrow: "Latest writing", title: latest.title, detail: latest.summary, full: true }]
       : []),
   ];
 
   return (
-    <section id="at-a-glance" aria-label="At a glance" className="grid grid-cols-1 gap-px border-b bg-edge sm:grid-cols-3">
+    <section id="at-a-glance" aria-label="At a glance" className="flex snap-x snap-mandatory gap-px overflow-x-auto border-b bg-edge sm:grid sm:grid-cols-3 sm:overflow-visible">
       {tiles.map((t) => (
         <Link
           key={t.eyebrow}
           href={t.href}
           {...(t.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
           data-spotlight
-          className={`group flex min-h-28 flex-col justify-between gap-2 bg-background p-4 transition-colors hover:bg-muted/40 ${t.full ? "sm:col-span-3" : t.wide ? "sm:col-span-2" : ""}`}
+          className={`group flex min-h-28 w-[80%] shrink-0 snap-start flex-col justify-between gap-2 bg-background p-4 transition-colors hover:bg-muted/40 sm:w-auto ${t.full ? "sm:col-span-3" : t.wide ? "sm:col-span-2" : ""}`}
         >
           <span className="flex items-center justify-between font-mono text-[11px] text-muted-foreground">
-            {t.eyebrow}
-            <ArrowUpRight className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
+            <span className="inline-flex items-center gap-1.5 truncate">
+              {t.live && (
+                <span className="relative flex size-1.5 shrink-0" title="Live data">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:hidden" />
+                  <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
+                </span>
+              )}
+              {t.eyebrow}
+            </span>
+            <ArrowUpRight className="size-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
           </span>
           <span>
             <span className="line-clamp-1 font-semibold tracking-tight">{t.title}</span>
@@ -842,6 +895,34 @@ export function SkillsOverTime() {
           </div>
         ))}
       </div>
+    </Section>
+  );
+}
+
+/** Quotes from people Soham has worked with. Hidden until profile.ts has at least one. */
+export function TestimonialsSection() {
+  if (!testimonials.length) return null;
+  return (
+    <Section id="testimonials" title="What people say">
+      <ul className="grid gap-px bg-edge p-px sm:grid-cols-2">
+        {testimonials.map((t) => (
+          <li key={t.name} className="bg-background p-4">
+            <figure>
+              <blockquote className="text-[15px] leading-relaxed">“{t.quote}”</blockquote>
+              <figcaption className="mt-3 text-sm">
+                {t.href ? (
+                  <a href={t.href} target="_blank" rel="noopener noreferrer" className="font-medium hover:underline">
+                    {t.name}
+                  </a>
+                ) : (
+                  <span className="font-medium">{t.name}</span>
+                )}
+                <span className="text-muted-foreground"> · {t.role}</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
     </Section>
   );
 }

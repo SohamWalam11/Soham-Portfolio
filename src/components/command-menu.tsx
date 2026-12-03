@@ -5,13 +5,14 @@ import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { toast } from "@/lib/toast";
 
 export type CommandItem = {
   group: string;
   label: string;
   /** Internal path, external URL, or a built-in action. */
   href?: string;
-  action?: "copy-email" | "toggle-theme" | "copy" | "random-project" | "open-terminal";
+  action?: "copy-email" | "toggle-theme" | "copy" | "random-project" | "open-terminal" | "open-contact";
   /** Text for the "copy" action. */
   value?: string;
 };
@@ -20,7 +21,6 @@ export function CommandMenu({ items, email }: { items: CommandItem[]; email: str
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
-  const [toast, setToast] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
@@ -55,10 +55,7 @@ export function CommandMenu({ items, email }: { items: CommandItem[]; email: str
     return q ? items.filter((i) => `${i.group} ${i.label}`.toLowerCase().includes(q)) : items;
   }, [items, query]);
 
-  function flash(message: string) {
-    setToast(message);
-    setTimeout(() => setToast(""), 1800);
-  }
+  const flash = (message: string) => toast(message, message.startsWith("Couldn") ? "error" : "success");
 
   async function run(item: CommandItem) {
     setOpen(false);
@@ -80,8 +77,8 @@ export function CommandMenu({ items, email }: { items: CommandItem[]; email: str
       const choices = items.filter((i) => i.group === "Projects" && i.href);
       const pick = choices[Math.floor(Math.random() * choices.length)];
       if (pick?.href) router.push(pick.href);
-    } else if (item.action === "open-terminal") {
-      window.dispatchEvent(new Event("open-terminal"));
+    } else if (item.action === "open-terminal" || item.action === "open-contact") {
+      window.dispatchEvent(new Event(item.action));
     } else if (item.action === "toggle-theme") {
       setTheme(resolvedTheme === "dark" ? "light" : "dark");
     } else if (item.href?.startsWith("/") && !item.href.endsWith(".pdf")) {
@@ -181,13 +178,6 @@ export function CommandMenu({ items, email }: { items: CommandItem[]; email: str
         document.body,
       )}
 
-      {toast &&
-        createPortal(
-          <div role="status" className="fixed bottom-6 left-1/2 z-[110] -translate-x-1/2 rounded-md border bg-background px-3 py-2 text-sm shadow-lg">
-            {toast}
-          </div>,
-          document.body,
-        )}
     </>
   );
 }

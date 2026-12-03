@@ -3,7 +3,8 @@
 export const profile = {
   name: "Soham Walam",
   initials: "SW",
-  avatar: "https://github.com/SohamWalam11.png",
+  // Direct avatar URL (github.com/<user>.png redirects here), so the image optimizer fetches it in one hop.
+  avatar: "https://avatars.githubusercontent.com/u/147302133?v=4",
   roles: ["Full Stack AI Engineer", "Agentic AI Builder", "Rust & ROS2 Tooling", "Open-Source Contributor"],
   location: "Mumbai, India",
   email: "soham.walam2005@gmail.com",
@@ -20,6 +21,8 @@ export const profile = {
     { label: "Hugging Face", href: "https://huggingface.co/SohamW11", logo: "/logos/huggingface.svg" },
   ],
   resume: "/resume.pdf",
+  // Booking link for the contact sheet (e.g. https://cal.com/your-name). Leave "" to hide "Book a call".
+  calLink: "",
   // Shown as a badge in the profile header; set to "" to hide.
   status: "Open to opportunities",
   // "Now" section: what you're working on this month. Keep it current.
@@ -158,7 +161,7 @@ export const experience: Experience[] = [
 export type FlowStep = { label: string; detail?: string; parts?: string[] };
 
 /** Interactive demos a project page can show (see components/project-detail.tsx). */
-export type DemoId = "rosfix-playground" | "rosfix-graph" | "rosfix-ranker" | "jree-noise" | "jree-power-cut" | "jree-scorer" | "jree-riya-eval";
+export type DemoId = "rosfix-compare" | "rosfix-playground" | "rosfix-graph" | "rosfix-ranker" | "jree-noise" | "jree-power-cut" | "jree-scorer" | "jree-riya-eval";
 
 export type Project = {
   slug: string;
@@ -181,6 +184,8 @@ export type Project = {
   install?: { label: string; command: string }[];
   /** Example commands shown in a terminal block (from the project's README). */
   usage?: { command: string; comment: string }[];
+  /** One-sentence pull-quote shown large on the project page. */
+  quote?: string;
   /** Interactive demos, shown in this order. */
   demos?: DemoId[];
   /** Registry names for live download stats. */
@@ -267,7 +272,8 @@ export const projects: Project[] = [
       { command: "rosfix graph --format mermaid", comment: "resolved launch graph" },
       { command: "rosfix why amcl -p laser_max_range", comment: "where a parameter comes from, and which value wins" },
     ],
-    demos: ["rosfix-playground", "rosfix-graph", "rosfix-ranker"],
+    quote: "161 of 161 injected faults detected, across 38,917 files at 18.68 ms per file.",
+    demos: ["rosfix-playground", "rosfix-compare", "rosfix-graph", "rosfix-ranker"],
     packages: {
       crate: "rosfix",
       pypi: "rosfix",
@@ -324,6 +330,7 @@ export const projects: Project[] = [
         },
       ],
     },
+    quote: "In production it examined 4,528 students across 4 colleges and scored 4,340 interview answers.",
     demos: ["jree-scorer", "jree-riya-eval", "jree-noise", "jree-power-cut"],
     sections: [
       {
@@ -540,3 +547,6 @@ export const educationList = [
     location: "Mumbai, India",
   },
 ];
+
+// Real quotes only, with the person's permission. The Testimonials section stays hidden while this is empty.
+export const testimonials: { quote: string; name: string; role: string; href?: string }[] = [];

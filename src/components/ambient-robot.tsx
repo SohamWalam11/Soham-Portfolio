@@ -74,7 +74,14 @@ export function AmbientRobot() {
       ctx!.fill();
     }
 
-    function tick() {
+    let last = 0;
+    function tick(t: number) {
+      // About 30 fps is plenty for a background decoration.
+      if (t - last < 33) {
+        raf = requestAnimationFrame(tick);
+        return;
+      }
+      last = t;
       if (route.length < 2) {
         const start = { x: Math.floor(robot.x), y: Math.floor(robot.y) };
         route = gridSearch(cols, rows, blocked, start, newGoal(), "astar").path.map((c) => ({ x: c.x + 0.5, y: c.y + 0.5 }));
@@ -83,7 +90,7 @@ export function AmbientRobot() {
         const next = route[1];
         const dx = next.x - robot.x, dy = next.y - robot.y;
         const d = Math.hypot(dx, dy);
-        const speed = 0.06;
+        const speed = 0.12;
         if (d <= speed) {
           robot = next;
           route.shift();

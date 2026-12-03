@@ -17,6 +17,11 @@ export function SectionMap() {
 
   // Collect the current page's sections after each navigation.
   useEffect(() => {
+    // Project pages have their own jump bar, so the margin outline would duplicate it.
+    if (pathname.startsWith("/projects/")) {
+      setItems([]);
+      return;
+    }
     const sections = [...document.querySelectorAll<HTMLElement>("main section[id]")];
     setItems(
       sections

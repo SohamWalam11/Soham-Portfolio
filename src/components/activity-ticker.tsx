@@ -20,14 +20,28 @@ export async function ActivityTicker() {
 
   return (
     <div className="border-b print:hidden">
-      <div className="mx-auto flex max-w-3xl items-center gap-4 overflow-x-auto border-x px-4 py-1.5 font-mono text-[11px] whitespace-nowrap text-muted-foreground xl:max-w-6xl">
+      <div className="mx-auto flex max-w-3xl items-center gap-4 overflow-hidden border-x px-4 py-1.5 font-mono text-[11px] whitespace-nowrap text-muted-foreground xl:max-w-6xl">
         <span className="shrink-0 font-medium text-foreground">Activity</span>
-        {items.map((i) => (
-          <a key={i.text} href={i.href} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-1.5 hover:text-foreground">
-            <span className={`size-1.5 rounded-full ${i.dot}`} />
-            {i.text}
-          </a>
-        ))}
+        {/* Phones: a slow marquee. The list is doubled for a seamless loop; touch or hover pauses it. */}
+        <div className="marquee flex w-max animate-[marquee_28s_linear_infinite] gap-4 hover:[animation-play-state:paused] active:[animation-play-state:paused] sm:animate-none">
+          {[0, 1].map((copy) => (
+            <div key={copy} className={`flex gap-4 ${copy ? "sm:hidden" : ""}`} aria-hidden={copy ? true : undefined}>
+              {items.map((i) => (
+                <a
+                  key={i.text}
+                  href={i.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  tabIndex={copy ? -1 : undefined}
+                  className="inline-flex shrink-0 items-center gap-1.5 hover:text-foreground"
+                >
+                  <span className={`size-1.5 rounded-full ${i.dot}`} />
+                  {i.text}
+                </a>
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

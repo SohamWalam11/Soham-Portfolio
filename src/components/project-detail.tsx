@@ -1,15 +1,25 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, Download, Heart } from "lucide-react";
+import { ViewTransition } from "react";
+import { CountUp } from "@/components/count-up";
+import { ArrowLeft, ArrowUpRight, Download, Heart, FileDown } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
 import { FlowExplorer } from "@/components/flow-explorer";
+import { JumpBar } from "@/components/jump-bar";
+import { RosfixCompare } from "@/components/rosfix-compare";
 import { LinkChips } from "@/components/link-chips";
 import { NoiseMeter, PowerCutDemo, ScoreBars } from "@/components/jree-demos";
 import { LaunchGraph, RankerQuiz, RosfixPlayground } from "@/components/rosfix-demos";
-import { Bullets, Section, Separator, Tag } from "@/components/ui";
+import { Suspense } from "react";
+import { Bullets, Section, Separator, Skeleton, Tag, Unavailable } from "@/components/ui";
 import type { DemoId, Project } from "@/data/profile";
 import { getCrateStats, getHfModel, getPypiStats } from "@/lib/live";
 
 const DEMOS: Record<DemoId, { title: string; intro: string; render: () => React.ReactNode }> = {
+  "rosfix-compare": {
+    title: "Before and after",
+    intro: "The params file with ROSFix's two verified fixes applied: an integer that must be a double, and a misspelled parameter name.",
+    render: () => <RosfixCompare />,
+  },
   "rosfix-playground": {
     title: "Try it",
     intro: "A small ROS 2 workspace with four mistakes that fail silently. Run ROSFix, click a finding to jump to its line, then open the verified fixes.",
@@ -115,8 +125,17 @@ async function LiveStats({ packages }: { packages: NonNullable<Project["packages
   ]);
   const stats = [
     crate && { value: crate.downloads.toLocaleString("en-US"), label: `crates.io downloads · v${crate.version}` },
-    pypi && { value: pypi.lastMonth.toLocaleString("en-US"), label: "PyPI downloads, last 30 days" },
+    pypi?.total != null && { value: pypi.total.toLocaleString("en-US"), label: "PyPI downloads, total" },
+    pypi && pypi.lastMonth !== pypi.total && { value: pypi.lastMonth.toLocaleString("en-US"), label: "PyPI downloads, last 30 days" },
   ].filter(Boolean) as { value: string; label: string }[];
+
+  if (!stats.length && !hf) {
+    return (
+      <div className="border-b">
+        <Unavailable what="Live download stats" href={packages.crate ? `https://crates.io/crates/${packages.crate}` : undefined} linkLabel="See crates.io" />
+      </div>
+    );
+  }
 
   return (
     <>
@@ -168,6 +187,20 @@ async function LiveStats({ packages }: { packages: NonNullable<Project["packages
   );
 }
 
+const slugOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+/** Sections of a project page, in order, for the jump bar. */
+function jumpItems(p: Project) {
+  return [
+    { id: "overview", label: "Overview" },
+    ...(p.flow ? [{ id: "how-it-works", label: p.flow.title }] : []),
+    ...(p.demos ?? []).map((id) => ({ id, label: DEMOS[id].title })),
+    ...(p.install ? [{ id: "install", label: "Install" }] : []),
+    ...(p.usage ? [{ id: "usage", label: "Usage" }] : []),
+    ...(p.sections ?? []).map((s) => ({ id: slugOf(s.heading), label: s.heading })),
+  ];
+}
+
 export function ProjectDetail({ project: p }: { project: Project }) {
   return (
     <article>
@@ -178,7 +211,9 @@ export function ProjectDetail({ project: p }: { project: Project }) {
         <p className="mt-4 font-mono text-xs text-muted-foreground">
           {p.kind} · {p.year}
         </p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">{p.title}</h1>
+        <ViewTransition name={`project-title-${p.slug}`}>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight">{p.title}</h1>
+        </ViewTransition>
         <p className="mt-2 text-[15px] text-muted-foreground">{p.tagline}</p>
         <div className="mt-4 flex flex-wrap gap-1.5">
           {p.stack.map((s) => (
@@ -186,20 +221,31 @@ export function ProjectDetail({ project: p }: { project: Project }) {
           ))}
         </div>
         {p.links && <LinkChips links={p.links} className="mt-4" />}
+        <Link href={`/projects/${p.slug}/brief`} className="mt-4 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs hover:bg-muted">
+          <FileDown className="size-3.5" /> One-pager (print / PDF)
+        </Link>
       </div>
 
       {p.highlights && (
         <div className="grid grid-cols-2 border-b sm:grid-cols-4">
           {p.highlights.map((h, i) => (
             <div key={h.label} className={`border-b p-4 sm:border-b-0 ${i % 2 === 0 ? "border-r" : ""} ${i < p.highlights!.length - 1 ? "sm:border-r" : ""}`}>
-              <p className="font-mono text-xl font-semibold tracking-tight">{h.value}</p>
+              <p className="font-mono text-xl font-semibold tracking-tight">
+                <CountUp value={h.value} />
+              </p>
               <p className="mt-1 text-xs text-muted-foreground">{h.label}</p>
             </div>
           ))}
         </div>
       )}
 
-      {p.packages && <LiveStats packages={p.packages} />}
+      {p.packages && (
+        <Suspense fallback={<div className="grid grid-cols-2 gap-px border-b bg-edge"><div className="bg-background p-4"><Skeleton className="h-12" /></div><div className="bg-background p-4"><Skeleton className="h-12" /></div></div>}>
+          <LiveStats packages={p.packages} />
+        </Suspense>
+      )}
+
+      <JumpBar items={jumpItems(p)} />
 
       <Separator />
       <Section id="overview" title="Overview">
@@ -207,6 +253,12 @@ export function ProjectDetail({ project: p }: { project: Project }) {
           <Bullets items={p.description} />
         </div>
       </Section>
+
+      {p.quote && (
+        <figure className="border-t px-6 py-8 sm:px-10">
+          <blockquote className="border-l-2 border-accent pl-4 text-xl leading-snug font-medium tracking-tight sm:text-2xl">{p.quote}</blockquote>
+        </figure>
+      )}
 
       {p.flow && (
         <>
