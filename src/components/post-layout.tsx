@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { StudioFooter } from "@/components/studio/chrome";
 import { getPost, visiblePosts } from "@/data/posts";
 
-/** Wraps an MDX post in the studio reading column: close button, title, date. Drafts 404 in production. */
+/** Wraps a post in the studio reading column: close button, title, date. Drafts 404 in production. */
 export function PostLayout({ slug, children }: { slug: string; children: React.ReactNode }) {
   const post = getPost(slug);
   if (!post || !visiblePosts().some((p) => p.slug === slug)) notFound();

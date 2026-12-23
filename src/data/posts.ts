@@ -1,4 +1,4 @@
-// Registry of posts under src/app/writing/<slug>/page.mdx.
+// Registry of posts under src/app/(home)/writing/<slug>/page.tsx.
 // Drafts show in `npm run dev` only. Set draft: false once a post is reviewed and ready.
 // Posts with a `url` live elsewhere and have no local page. dev.to posts are fetched live (getDevtoPosts in src/lib/live.ts).
 
