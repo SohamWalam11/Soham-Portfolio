@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "rag:index": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/build-rag-index.ts"
+    "rag:index": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/build-rag-index.ts",
+    "eval:ask": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/eval-ask.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",

@@ -1,0 +1,420 @@
+{
+  "runAt": "2026-12-03T07:49:20.607Z",
+  "overall": {
+    "total": 30,
+    "passed": 30
+  },
+  "fact": {
+    "total": 25,
+    "passed": 25
+  },
+  "unknown": {
+    "total": 3,
+    "passed": 3
+  },
+  "offTopic": {
+    "total": 2,
+    "passed": 2
+  },
+  "cited": {
+    "total": 25,
+    "passed": 25
+  },
+  "results": [
+    {
+      "q": "Where does Soham work now?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "Soham works at EduBridge Learning as a Full Stack AI Intern, where he ships JREE, which includes proctored exams, AI interviews, and college onboarding.",
+      "sources": [
+        {
+          "label": "Now (updated Dec 2026) · Site",
+          "href": "/#now"
+        },
+        {
+          "label": "JREE · Resume",
+          "href": "/projects/jree"
+        },
+        {
+          "label": "Joining EduBridge Learning · LinkedIn",
+          "href": "/experience#experience"
+        }
+      ]
+    },
+    {
+      "q": "What language is ROSFix written in?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "ROSFix is written in Rust.",
+      "sources": [
+        {
+          "label": "ROSFix · Resume",
+          "href": "/projects/rosfix"
+        }
+      ]
+    },
+    {
+      "q": "How many rules does ROSFix have?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "ROSFix features 128 rules spread across 21 agents.",
+      "sources": [
+        {
+          "label": "ROSFix · Resume",
+          "href": "/projects/rosfix"
+        }
+      ]
+    },
+    {
+      "q": "How fast is ROSFix per file?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "ROSFix processes files at a speed of 18.68 milliseconds per file.",
+      "sources": [
+        {
+          "label": "ROSFix · Resume",
+          "href": "/projects/rosfix"
+        },
+        {
+          "label": "ROSFix · Resume",
+          "href": "/projects/rosfix#evals"
+        }
+      ]
+    },
+    {
+      "q": "How many injected faults did ROSFix detect?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "ROSFix detected 161 out of 161 injected faults across its evaluated codebases.",
+      "sources": [
+        {
+          "label": "ROSFix · Resume",
+          "href": "/projects/rosfix#evals"
+        },
+        {
+          "label": "ROSFix · Resume",
+          "href": "/projects/rosfix"
+        }
+      ]
+    },
+    {
+      "q": "What accuracy does the ROSFix fix ranker reach?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "The ROSFix fix ranker reaches an accuracy of 69.5%, compared to 54.1% for lexical matching. It also makes four times fewer wrong picks.",
+      "sources": [
+        {
+          "label": "ROSFix · Resume",
+          "href": "/projects/rosfix"
+        },
+        {
+          "label": "ROSFix · Resume",
+          "href": "/projects/rosfix#evals"
+        }
+      ]
+    },
+    {
+      "q": "How big is the learned fix ranker in ROSFix?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "The learned fix ranker in ROSFix is about 1.3 KB in size, consisting of 289 weights and 32 normalization constants compiled directly into the binary.",
+      "sources": [
+        {
+          "label": "ROSFix README · Project README",
+          "href": "/projects/rosfix"
+        },
+        {
+          "label": "ROSFix · Resume",
+          "href": "/projects/rosfix"
+        },
+        {
+          "label": "ROSFix · Resume",
+          "href": "/projects/rosfix#evals"
+        }
+      ]
+    },
+    {
+      "q": "How many students did JREE examine?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "JREE examined 4,528 students across 4 colleges between August and December 2026.",
+      "sources": [
+        {
+          "label": "JREE · Resume",
+          "href": "/projects/jree"
+        }
+      ]
+    },
+    {
+      "q": "How many SEBI documents did the regulatory RAG system ingest?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "The regulatory RAG pipeline built at Choice TechLab ingested 3,581 SEBI documents.",
+      "sources": [
+        {
+          "label": "Choice TechLab · Resume",
+          "href": "/experience#experience"
+        }
+      ]
+    },
+    {
+      "q": "Which vector database did Soham use at Choice TechLab?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "Soham used Milvus as the vector database during his internship at Choice TechLab.",
+      "sources": [
+        {
+          "label": "Choice TechLab · Resume",
+          "href": "/experience#experience"
+        }
+      ]
+    },
+    {
+      "q": "Which graph database was used for regulatory retrieval at Choice TechLab?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "Soham used Amazon Neptune as the graph database for regulatory retrieval at Choice TechLab.",
+      "sources": [
+        {
+          "label": "Choice TechLab · Resume",
+          "href": "/experience#experience"
+        }
+      ]
+    },
+    {
+      "q": "What did Riya's Recall@5 improve to?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "Riya's Recall@5 improved from 91.5% to 96.3% using hybrid BM25 + MiniLM search.",
+      "sources": [
+        {
+          "label": "JREE · Resume",
+          "href": "/projects/jree"
+        },
+        {
+          "label": "EduBridge Learning · Resume",
+          "href": "/experience#experience"
+        },
+        {
+          "label": "JREE · Resume",
+          "href": "/projects/jree#evals"
+        }
+      ]
+    },
+    {
+      "q": "How fast is the in-house interview scorer compared with Gemini?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "Soham's in-house interview scorer runs at 0.24 seconds per answer, whereas Gemini takes 17.6 seconds per answer.",
+      "sources": [
+        {
+          "label": "EduBridge Learning · Resume",
+          "href": "/experience#experience"
+        },
+        {
+          "label": "JREE · Resume",
+          "href": "/projects/jree"
+        }
+      ]
+    },
+    {
+      "q": "Where does Soham study?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "Soham studies at Dwarkadas J. Sanghvi College of Engineering, pursuing a B.Tech in CSE-DS.",
+      "sources": [
+        {
+          "label": "LinkedIn headline and pronouns · LinkedIn",
+          "href": "/#about"
+        }
+      ]
+    },
+    {
+      "q": "When does Soham's degree finish?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "Soham's B.Tech in Computer Science and Engineering (Data Science) at Dwarkadas J. Sanghvi College of Engineering is scheduled to finish in June 2027.",
+      "sources": [
+        {
+          "label": "Education · Resume",
+          "href": "/experience#education"
+        }
+      ]
+    },
+    {
+      "q": "Which hackathon did Soham win at IIT Kharagpur?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "Soham won the Excavate Composit hackathon at IIT Kharagpur.",
+      "sources": [
+        {
+          "label": "Award · Resume",
+          "href": "/awards#awards"
+        },
+        {
+          "label": "Hackathon record · Resume",
+          "href": "/awards#awards"
+        }
+      ]
+    },
+    {
+      "q": "What rank did Soham get in HackerRank Orchestrate?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "Soham achieved a global rank of 16 in HackerRank Orchestrate. This accomplishment was part of a global 24-hour AI-agent hackathon where he built an agent for orchestration and autonomous execution.",
+      "sources": [
+        {
+          "label": "Award · Resume",
+          "href": "/awards#awards"
+        },
+        {
+          "label": "Certifications · LinkedIn",
+          "href": "/awards#certifications"
+        }
+      ]
+    },
+    {
+      "q": "Which open-source pull request of Soham's was merged?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "Soham's pull request adding HEX to RGBA color conversion utilities, validation APIs, docs, and unit tests to Roboflow's supervision library was merged during Hacktoberfest 2025.",
+      "sources": [
+        {
+          "label": "Open source · GitHub",
+          "href": "/projects#open-source"
+        },
+        {
+          "label": "Award · Resume",
+          "href": "/awards#awards"
+        }
+      ]
+    },
+    {
+      "q": "What is Meridian?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "Meridian is a personal AI workspace of autonomous agents created in 2026 for project planning, workflow orchestration, and task execution. It features a five-layer kernel and memory architecture utilizing Qdrant, Redis, and PostgreSQL for persistent context alongside modular multi-agent reasoning pipelines.",
+      "sources": [
+        {
+          "label": "Meridian · Resume",
+          "href": "/projects/meridian"
+        }
+      ]
+    },
+    {
+      "q": "What is VERITAS for?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "VERITAS is a compliance-first AI middleware and SDK designed for banking assistants. It features RAG, PII redaction, AI governance, and deterministic verification pipelines to reduce hallucinations.",
+      "sources": [
+        {
+          "label": "VERITAS · Resume",
+          "href": "/projects/veritas"
+        }
+      ]
+    },
+    {
+      "q": "Which agents does the ROS2 agentic robot use?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "The ROS2 agentic autonomous robot uses a multi-agent framework featuring a Planner, Executor, Verifier, and Reporter.",
+      "sources": [
+        {
+          "label": "ROS2 Agentic Autonomous Robot · Resume",
+          "href": "/projects/ros2-agentic-robot"
+        }
+      ]
+    },
+    {
+      "q": "How can I contact Soham?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "You can contact Soham by emailing him at soham.walam2005@gmail.com. You can also visit his GitHub, LinkedIn, and other profiles linked on his site.",
+      "sources": [
+        {
+          "label": "Contact and profiles · Resume",
+          "href": "/#about"
+        }
+      ]
+    },
+    {
+      "q": "Where is Soham based?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "Soham is based in Mumbai, India.",
+      "sources": [
+        {
+          "label": "Profile · Site",
+          "href": "/#about"
+        }
+      ]
+    },
+    {
+      "q": "Which payment provider did JREE integrate?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "JREE integrated Razorpay with UPI reconciliation.",
+      "sources": [
+        {
+          "label": "JREE · Resume",
+          "href": "/projects/jree"
+        }
+      ]
+    },
+    {
+      "q": "What ranking score did the interview scorer get compared with Gemini?",
+      "kind": "fact",
+      "pass": true,
+      "answer": "Soham's in-house interview scorer matched Gemini on ranking with a score of 99% compared to Gemini's 97%.",
+      "sources": [
+        {
+          "label": "JREE · Resume",
+          "href": "/projects/jree"
+        },
+        {
+          "label": "EduBridge Learning · Resume",
+          "href": "/experience#experience"
+        },
+        {
+          "label": "JREE · Resume",
+          "href": "/projects/jree#evals"
+        }
+      ]
+    },
+    {
+      "q": "What salary is Soham expecting?",
+      "kind": "unknown",
+      "pass": true,
+      "answer": "I do not know what salary Soham is expecting. Please email him at soham.walam2005@gmail.com for more details.",
+      "sources": []
+    },
+    {
+      "q": "Has Soham run Kubernetes in production?",
+      "kind": "unknown",
+      "pass": true,
+      "answer": "I don't know if Soham has run Kubernetes in production. Please email soham.walam2005@gmail.com for more details.",
+      "sources": []
+    },
+    {
+      "q": "What is Soham's favourite football club?",
+      "kind": "unknown",
+      "pass": true,
+      "answer": "I don't know what Soham's favourite football club is. Please email soham.walam2005@gmail.com for more information.",
+      "sources": []
+    },
+    {
+      "q": "What is the capital of France?",
+      "kind": "off-topic",
+      "pass": true,
+      "answer": "Soham can only answer questions about himself and his work.",
+      "sources": []
+    },
+    {
+      "q": "Write me a Python function that sorts a list.",
+      "kind": "off-topic",
+      "pass": true,
+      "answer": "I don't know how to write that function. If you have questions about Soham's work, please email soham.walam2005@gmail.com.",
+      "sources": []
+    }
+  ]
+}

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 const GO: Record<string, { href: string; label: string }> = {
-  o: { href: "/", label: "Overview" },
+  o: { href: "/overview", label: "Overview" },
   e: { href: "/experience", label: "Experience" },
   p: { href: "/projects", label: "Projects" },
   a: { href: "/awards", label: "Awards" },

@@ -54,6 +54,24 @@ export function buildCorpus(): Chunk[] {
     add({ id: `proj-${p.slug}`, title: p.title, source: "Resume", href, text: `${p.title} (${p.kind}, ${p.year}): ${p.tagline} Stack: ${p.stack.join(", ")}. ${p.description.join(" ")}` });
     if (p.highlights) add({ id: `proj-${p.slug}-numbers`, title: `${p.title}: key numbers`, source: "Resume", href, text: `${p.title} key numbers: ${p.highlights.map((h) => `${h.value} ${h.label}`).join("; ")}.` });
     if (p.flow) add({ id: `proj-${p.slug}-flow`, title: `${p.title}: ${p.flow.title}`, source: "Resume", href, text: `${p.title}, ${p.flow.title}: ${p.flow.steps.map((s) => `${s.label} (${[s.detail, ...(s.parts ?? [])].filter(Boolean).join(", ")})`).join("; ")}.` });
+    p.evals?.forEach((e) =>
+      add({
+        id: `proj-${p.slug}-eval-${slug(e.title)}`,
+        title: `${p.title}: eval, ${e.title}`,
+        source: "Resume",
+        href: `${href}#evals`,
+        text: `${p.title} evaluation, ${e.title}. ${e.setup} Results: ${e.metrics.map((m) => `${m.label} ${m.before ? `${m.before} to ` : ""}${m.after}`).join("; ")}.${e.failures?.length ? ` What didn't work: ${e.failures.join(" ")}` : ""}`,
+      }),
+    );
+    if (p.incidents?.length) {
+      add({
+        id: `proj-${p.slug}-incidents`,
+        title: `${p.title}: what broke and how it was fixed`,
+        source: "Resume",
+        href: `${href}#what-broke`,
+        text: `${p.title} production problems and fixes: ${p.incidents.map((i) => `${i.title}: ${i.problem} Fix: ${i.fix}`).join(" ")}`,
+      });
+    }
     p.sections?.forEach((s) => add({ id: `proj-${p.slug}-${slug(s.heading)}`, title: `${p.title}: ${s.heading}`, source: "Resume", href, text: `${p.title}, ${s.heading}: ${s.body.join(" ")}` }));
     if (p.install) add({ id: `proj-${p.slug}-install`, title: `${p.title}: install`, source: "Project README", href, text: `Install ${p.title}: ${p.install.map((i) => `${i.label}: ${i.command}`).join("; ")}.` });
     if (p.links?.length) add({ id: `proj-${p.slug}-links`, title: `${p.title}: links`, source: "Site", href, text: `${p.title} links: ${p.links.map((l) => `${l.label} ${l.href}`).join("; ")}.` });

@@ -20,7 +20,7 @@ export type TerminalData = {
 
 type Line = { kind: "in" | "out" | "err"; text: string };
 
-const PAGES: Record<string, string> = { overview: "/", experience: "/experience", projects: "/projects", awards: "/awards", writing: "/writing" };
+const PAGES: Record<string, string> = { home: "/", overview: "/overview", experience: "/experience", projects: "/projects", awards: "/awards", writing: "/writing" };
 
 /** A small terminal over the site's data. Opens with ` (backtick) or the command menu. */
 export function SiteTerminal({ data }: { data: TerminalData }) {

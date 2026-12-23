@@ -57,6 +57,8 @@ async function main() {
   const vectors: number[][] = [];
   const BATCH = 50;
   for (let i = 0; i < chunks.length; i += BATCH) {
+    // The free tier allows 100 embeddings a minute (each text counts), so pace two batches a minute.
+    if (i > 0 && i % (BATCH * 2) === 0) await new Promise((r) => setTimeout(r, 61_000));
     const batch = chunks.slice(i, i + BATCH);
     const res = await ai.models.embedContent({
       model: MODEL,

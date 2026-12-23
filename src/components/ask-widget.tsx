@@ -74,7 +74,12 @@ export function AskWidget() {
           <div className="flex items-center justify-between border-b px-3 py-2">
             <div>
               <p className="text-sm font-medium">Ask about Soham</p>
-              <p className="text-[11px] text-muted-foreground">Answers come only from this site. AI can make mistakes.</p>
+              <p className="text-[11px] text-muted-foreground">
+                Answers come only from this site. AI can make mistakes.{" "}
+                <a href="/evals" className="underline underline-offset-2 hover:text-foreground">
+                  How it&apos;s tested
+                </a>
+              </p>
             </div>
             <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="grid size-7 place-items-center rounded-md text-muted-foreground hover:bg-muted">
               <X className="size-4" />

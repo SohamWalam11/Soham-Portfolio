@@ -1,5 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import { TechIcon } from "@/components/tech-icon";
+import { TypedText } from "@/components/typed-text";
 
 export function Separator() {
   return <div className="stripes h-8 w-full border-y print:hidden" aria-hidden="true" />;
@@ -8,7 +9,9 @@ export function Separator() {
 export function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id}>
-      <h2 className="border-b px-4 py-2.5 text-2xl font-semibold tracking-tight">{title}</h2>
+      <h2 data-title={title} className="border-b px-4 py-2.5 text-2xl font-semibold tracking-tight">
+        <TypedText text={title} />
+      </h2>
       {children}
     </section>
   );

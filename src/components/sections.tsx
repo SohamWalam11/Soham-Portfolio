@@ -4,12 +4,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { CountUp } from "@/components/count-up";
+import { CursorStudio } from "@/components/cursor-studio";
+import { TypedText } from "@/components/typed-text";
 import { ProjectPreview } from "@/components/project-preview";
 import { ArrowRight, ArrowUpRight, Award, BadgeCheck, Briefcase, FileText, GraduationCap, Mail, MapPin, Star } from "lucide-react";
 import { CommandMenu, type CommandItem } from "@/components/command-menu";
 import { AwardCard } from "@/components/award-card";
 import { CareerTimeline, type TimelineRow } from "@/components/career-timeline";
 import { CopyButton } from "@/components/copy-button";
+import { Demo } from "@/components/demos";
+import { DemoTabs } from "@/components/demo-tabs";
 import { FlipText } from "@/components/flip-text";
 import { FlowExplorer } from "@/components/flow-explorer";
 import { GitHubGraph } from "@/components/github-graph";
@@ -17,6 +21,7 @@ import { GitHubIcon, LinkedInIcon, VerifiedIcon } from "@/components/icons";
 import { LightboxButton } from "@/components/lightbox";
 import { LinkChips } from "@/components/link-chips";
 import { WithMentions } from "@/components/project-mention";
+import { LayeredCover } from "@/components/layered-cover";
 import { RobotCover } from "@/components/robot-cover";
 import { SkillExplorer, type SkillUse } from "@/components/skill-explorer";
 import { TechIcon } from "@/components/tech-icon";
@@ -33,6 +38,7 @@ import {
   openSource,
   profile,
   projects,
+  roleLenses,
   showcaseRepos,
   techStack,
   testimonials,
@@ -91,12 +97,15 @@ export async function Header() {
 
 function commandItems(rosfixVersion: string | null): CommandItem[] {
   return [
-  { group: "Pages", label: "Overview", href: "/" },
+  { group: "Pages", label: "Home", href: "/" },
+  { group: "Pages", label: "Overview", href: "/overview" },
   { group: "Pages", label: "Experience", href: "/experience" },
   { group: "Pages", label: "Projects", href: "/projects" },
   { group: "Pages", label: "Awards", href: "/awards" },
   { group: "Pages", label: "Writing", href: "/writing" },
   { group: "Pages", label: "Recruiter view", href: "/recruiter" },
+  { group: "Pages", label: "Shipping log", href: "/log" },
+  { group: "Pages", label: "How the chat is tested", href: "/evals" },
   ...projects.map((p) => ({ group: "Projects", label: p.title, href: `/projects/${p.slug}` })),
   ...visiblePosts().map((p) => ({ group: "Writing", label: p.title, href: postHref(p) })),
   { group: "Links", label: "GitHub", href: profile.github },
@@ -116,7 +125,12 @@ function commandItems(rosfixVersion: string | null): CommandItem[] {
 }
 
 export function Cover() {
-  return <RobotCover intro={{ name: profile.name, title: profile.roles[0] }} />;
+  return (
+    <>
+      <LayeredCover />
+      <RobotCover intro={{ name: profile.name, title: profile.roles[0] }} />
+    </>
+  );
 }
 
 export function ProfileHeader() {
@@ -230,6 +244,54 @@ export function Socials() {
   );
 }
 
+/** Shared-editor headline: each project's cursor claims its phrase and pins its headline number. */
+export function WhatIBuild() {
+  const featured = (slug: string) => projects.find((p) => p.slug === slug)?.featured;
+  const examined = projects.find((p) => p.slug === "jree")?.highlights?.find((h) => h.label === "students examined")?.value;
+  const rosfix = featured("rosfix");
+  const hostbound = featured("hostbound");
+  return (
+    <CursorStudio
+      badges={{
+        rosfix: { label: rosfix ? `${rosfix.value} faults caught` : "ROSFix", href: "/projects/rosfix" },
+        jree: { label: examined ? `${examined} students examined` : "JREE", href: "/projects/jree" },
+        hostbound: { label: hostbound ? `${hostbound.value} attacks contained` : "HostBound", href: "/projects/hostbound" },
+      }}
+    />
+  );
+}
+
+/** Entry point to the recruiter view, tailored by role (see roleLenses in data/profile.ts). */
+export function HiringStrip() {
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 p-4">
+      <span className="text-sm font-medium">Hiring?</span>
+      <span className="text-sm text-muted-foreground">One-page brief for your role:</span>
+      <span className="flex flex-wrap gap-1.5">
+        {roleLenses.map((l) => (
+          <Link
+            key={l.id}
+            href={`/recruiter?role=${l.id}`}
+            className="group inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors hover:bg-muted"
+          >
+            {l.label}
+            <ArrowRight className="size-3 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        ))}
+      </span>
+    </div>
+  );
+}
+
+/** One live demo per kind of role, picked by tab (see roleLenses[].demo). */
+export function TryItSection() {
+  return (
+    <Section id="try-it" title="Try it">
+      <DemoTabs tabs={roleLenses.map((l) => ({ id: l.id, label: l.label, panel: <Demo id={l.demo} /> }))} />
+    </Section>
+  );
+}
+
 export function FeaturedWork() {
   const featured = projects.filter((p) => p.featured);
   return (
@@ -300,7 +362,12 @@ export async function NowSection() {
             )}
           </div>
         )}
-        <p className="mt-3 font-mono text-xs text-muted-foreground/70">Updated {profile.now.updated}</p>
+        <p className="mt-3 flex flex-wrap justify-between gap-2 font-mono text-xs text-muted-foreground/70">
+          <span>Updated {profile.now.updated}</span>
+          <Link href="/log" className="hover:text-foreground">
+            Shipping log →
+          </Link>
+        </p>
       </div>
     </Section>
   );
@@ -697,6 +764,10 @@ export function EducationSection() {
 export function Footer() {
   return (
     <footer className="print:hidden flex flex-col items-center gap-1 p-6 text-center text-xs text-muted-foreground">
+      {/* Sign-off typed in like the headline at the top, so the page opens and closes the same way. */}
+      <p className="mb-2 font-mono text-[11px] text-muted-foreground">
+        <TypedText text="— end of work.md · saved by soham" speed={35} />
+      </p>
       <p>
         Built by <span className="font-medium text-foreground">{profile.name}</span> with Next.js &amp; Tailwind CSS.
       </p>
@@ -711,12 +782,14 @@ export function Footer() {
 /** Overview tiles: live, linked snapshots of what Soham is doing, with real numbers from public APIs. */
 export async function BentoSection() {
   const devtoUser = new URL(profile.devto).pathname.slice(1);
-  const [crate, pypi, contributions, posts, commit] = await Promise.all([
+  const [crate, pypi, contributions, posts, commit, hbCrate, hbPypi] = await Promise.all([
     getCrateStats("rosfix"),
     getPypiStats("rosfix"),
     getContributionTotal(profile.githubUsername),
     getDevtoPosts(devtoUser),
     getLatestCommit(profile.githubUsername),
+    getCrateStats("hostbound"),
+    getPypiStats("hostbound"),
   ]);
   const latest = [...posts].sort((a, b) => b.date.localeCompare(a.date))[0];
   const wins = awards.filter((a) => a.category === "win");
@@ -739,6 +812,15 @@ export async function BentoSection() {
           detail: pypi?.total != null
             ? `crates.io + PyPI · ${pypi.lastMonth.toLocaleString("en-US")} on PyPI this month`
             : `crates.io total${pypi ? ` · ${pypi.lastMonth.toLocaleString("en-US")} on PyPI this month` : ""}`,
+        }]
+      : []),
+    ...(hbCrate
+      ? [{
+          href: "/projects/hostbound",
+          eyebrow: `HostBound v${hbCrate.version}`,
+          live: true,
+          title: `${(hbCrate.downloads + (hbPypi?.total ?? 0)).toLocaleString("en-US")} downloads`,
+          detail: "crates.io + PyPI · 22/22 hostile guests contained",
         }]
       : []),
     ...(contributions !== null

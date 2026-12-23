@@ -31,6 +31,20 @@
   --color-accent: var(--accent);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-archivo), var(--font-geist-sans), sans-serif;
+  /* Home page ("/", src/app/(home)): paper, ink and primary colours. */
+  --font-grotesk: var(--font-bricolage), var(--font-geist-sans), sans-serif;
+  --font-serif: var(--font-garamond), Georgia, serif;
+  --font-hand: var(--font-caveat), cursive;
+  --color-paper: #f4f3ee;
+  --color-ink: #0e0e0e;
+  --color-lavender: #eceefd;
+  --color-k-blue: #1f3dff;
+  --color-k-red: #f2492e;
+  --color-k-yellow: #ffb800;
+  --color-k-green: #14b35c;
+  --color-k-pink: #ff5fb4;
+  --color-k-lime: #b6f040;
 }
 
 @layer base {
@@ -111,6 +125,9 @@ summary {
 }
 
 /* Print (recruiter view): plain black on white, no chrome. */
+@page {
+  margin: 10mm 12mm;
+}
 @media print {
   :root,
   .dark {
@@ -121,6 +138,20 @@ summary {
   }
   .stripes {
     display: none;
+  }
+  /* Paper gets the end state: no scroll reveals or entrance animations caught mid-way. */
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  /* Floating UI (chat button, toasts, menus, tab bar) never belongs on paper. */
+  .fixed {
+    display: none !important;
+  }
+  body {
+    padding-bottom: 0 !important;
   }
 }
 
@@ -194,6 +225,21 @@ body {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Site-wide typing: every paragraph, list item and card title is "typed" left to right (a stepped wipe)
+   as it scrolls in, so the page fills in one line after another. Fill is backwards only, so once a line
+   has appeared nothing stays clipped (tooltips and focus rings inside it are untouched).
+   Interactive demos and the cursor headline opt out with .no-type. Scoped to the full site's
+   main.type-scope (set in the (site) layout): the studio pages in (home) have their own motion. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main.type-scope :is(p, li, h3, dd, blockquote, figcaption):not(.no-type, .no-type *) {
+      animation: type-wipe-in steps(28, end) backwards;
+      animation-timeline: view();
+      animation-range: entry 15% entry 85%;
+    }
   }
 }
 
@@ -282,5 +328,524 @@ main section {
   .preview-line {
     opacity: 1;
     animation: none;
+  }
+}
+
+/* Home cover (layered-cover.tsx): name slides in behind the ASCII portrait, last name types in front. */
+.cover-bg {
+  background:
+    radial-gradient(45% 75% at 82% 90%, color-mix(in oklch, var(--accent) 14%, transparent), transparent 70%),
+    repeating-linear-gradient(0deg, transparent 0 39px, color-mix(in oklch, var(--edge) 60%, transparent) 39px 40px),
+    repeating-linear-gradient(90deg, transparent 0 39px, color-mix(in oklch, var(--edge) 60%, transparent) 39px 40px);
+}
+/* The cover types itself in, one line after another: first name, surname, role (TypedText), then the chips. */
+.cover-big {
+  font-variation-settings: "wdth" 125;
+  animation: type-wipe-in 0.75s 0.15s steps(5, end) both;
+}
+.cover-chips > * {
+  animation: studio-pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.cover-chips > :nth-child(1) { animation-delay: 2.3s; }
+.cover-chips > :nth-child(2) { animation-delay: 2.45s; }
+.cover-chips > :nth-child(3) { animation-delay: 2.6s; }
+.cover-chips > :nth-child(4) { animation-delay: 2.75s; }
+.cover-rise {
+  animation: cover-rise 1.1s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.cover-type {
+  display: inline-block;
+  vertical-align: bottom;
+  overflow: hidden;
+  white-space: nowrap;
+  width: 5ch;
+  animation: cover-type 0.55s 0.9s steps(5) both;
+}
+.cover-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 0.9em;
+  margin-left: 3px;
+  vertical-align: -0.08em;
+  background: var(--accent);
+  animation: cover-blink 1s steps(1) infinite;
+}
+@keyframes type-wipe-in {
+  from { clip-path: inset(-0.2em 100% -0.2em -0.2em); }
+  to { clip-path: inset(-0.2em -0.2em -0.2em -0.2em); }
+}
+@keyframes cover-rise {
+  from { transform: translateY(40px); opacity: 0; }
+}
+@keyframes cover-type {
+  from { width: 0; }
+}
+@keyframes cover-blink {
+  50% { opacity: 0; }
+}
+
+/* "What I build" shared-editor headline (cursor-studio.tsx). */
+@keyframes studio-pop {
+  from { opacity: 0; transform: translateY(0.4em) scale(0.7); }
+}
+@keyframes studio-blink {
+  50% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover-big, .cover-rise, .cover-type, .cover-cursor, .cover-chips > * {
+    animation: none;
+  }
+}
+
+/* ---------- Home page ("/") ---------- */
+@utility chunky {
+  border: 2px solid var(--color-ink);
+  box-shadow: 0 3px 0 var(--color-ink);
+}
+.hero-rise > span {
+  animation: hero-rise 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.hero-rise > span:nth-child(3) {
+  animation-delay: 0.12s;
+}
+@keyframes hero-rise {
+  from { transform: translateY(40%); opacity: 0; }
+}
+.note-in {
+  animation: note-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes note-in {
+  from { transform: translateY(14px) scale(0.96); opacity: 0; }
+}
+.floater {
+  animation: floater 7s ease-in-out infinite alternate;
+}
+.floater:nth-child(even) {
+  animation-duration: 9s;
+  animation-delay: -3s;
+}
+@keyframes floater {
+  to { transform: translateY(-14px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise > span, .note-in, .floater {
+    animation: none;
+  }
+}
+
+/* Word-by-word reveal (components/home/reveal.tsx). Hidden only when scripts run, so text shows without JS. */
+.reveal-words .word {
+  display: inline-block;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .reveal-words:not(.is-in) .word {
+    opacity: 0;
+  }
+  .reveal-words.is-in .word {
+    animation: word-in 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i) * var(--step, 85ms));
+  }
+}
+@keyframes word-in {
+  from { opacity: 0; transform: translateY(0.35em) scale(0.92); filter: blur(6px); }
+}
+/* Letter-by-letter titles: a block caret appears after the last letter and blinks. */
+.type-caret {
+  display: inline-block;
+  width: 0.08em;
+  height: 0.8em;
+  margin-left: 0.06em;
+  vertical-align: -0.02em;
+  background: var(--color-k-blue);
+  opacity: 0;
+}
+.reveal-words.is-in .type-caret {
+  animation: caret-blink 1s steps(1) infinite;
+  animation-delay: calc(var(--i) * var(--step, 85ms));
+}
+@keyframes caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-words.is-in .type-caret { animation: none; opacity: 1; }
+}
+/* Cards and notes drop into place on load (project pages). */
+.card-in {
+  animation: note-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-in { animation: none; }
+}
+
+/* ---------- Studio pages: (home) group ---------- */
+.studio-in {
+  animation: studio-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--d, 0) * 90ms + 120ms);
+}
+@keyframes studio-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(6px);
+  }
+}
+.studio-object {
+  animation: studio-object-in 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
+  animation-delay: calc(var(--d, 0) * 110ms + 500ms);
+}
+@keyframes studio-object-in {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+.bob {
+  animation: bob 7s ease-in-out infinite;
+  animation-delay: calc(var(--d, 0) * -1.4s);
+}
+.studio-object[data-dragging] .bob {
+  animation-play-state: paused;
+  scale: 1.08;
+}
+@keyframes bob {
+  50% {
+    translate: 0 -12px;
+    rotate: 3deg;
+  }
+}
+/* The name sits in a selection frame with corner handles, as if just clicked in a design tool. */
+.name-frame {
+  outline: 1.5px solid #a855f7;
+  animation: frame-in 0.5s 0.9s ease-out both;
+}
+.name-frame > i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: var(--background);
+  border: 1.5px solid #a855f7;
+}
+.name-frame > i:nth-of-type(1) { top: -4px; left: -4px; }
+.name-frame > i:nth-of-type(2) { top: -4px; right: -4px; }
+.name-frame > i:nth-of-type(3) { bottom: -4px; left: -4px; }
+.name-frame > i:nth-of-type(4) { bottom: -4px; right: -4px; }
+@keyframes frame-in {
+  from {
+    outline-color: transparent;
+  }
+}
+.btn-soft,
+.btn-blue {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.8rem 1.6rem;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s;
+}
+.btn-soft {
+  background: linear-gradient(#ffffff, #ececec);
+  color: #111;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.08), 0 8px 18px -8px rgba(0, 0, 0, 0.25);
+}
+.dark .btn-soft {
+  background: linear-gradient(#3a3a3e, #26262a);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 18px -8px rgba(0, 0, 0, 0.6);
+}
+.btn-blue {
+  background: linear-gradient(#45a0ff, #0b6dff);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 26px -8px rgba(11, 109, 255, 0.7);
+}
+.btn-soft:hover,
+.btn-blue:hover {
+  transform: translateY(-2px);
+}
+.btn-soft:active,
+.btn-blue:active {
+  transform: translateY(0) scale(0.97);
+}
+.work-card {
+  border-radius: 22px;
+  background: #fff;
+  padding: 0.5rem;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.05), 0 10px 28px -14px rgba(0, 0, 0, 0.22);
+  transition: box-shadow 0.3s, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dark .work-card {
+  background: #18181b;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.work-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.05), 0 22px 40px -18px rgba(0, 0, 0, 0.3);
+}
+.comment-cursor {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M4 24V12a9 9 0 0 1 9-9h2a9 9 0 0 1 0 18H8z' fill='%233b82f6' stroke='white' stroke-width='2'/%3E%3C/svg%3E") 4 24, crosshair;
+}
+.agent-select {
+  animation: agent-select 0.25s ease-out both;
+}
+@keyframes agent-select {
+  from {
+    opacity: 0;
+    scale: 1.04;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-in,
+  .studio-object,
+  .bob,
+  .name-frame,
+  .agent-select {
+    animation: none;
+  }
+  .btn-soft,
+  .btn-blue,
+  .work-card {
+    transition: none;
+  }
+}
+
+/* App-icon tiles for the genuine brand marks floating around the hero. */
+.brand-tile {
+  position: relative;
+  background: linear-gradient(160deg, #ffffff 0%, #f0f0f2 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -3px 8px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.08), 0 16px 30px -12px rgba(15, 23, 42, 0.32);
+}
+.brand-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.75), transparent 48%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.dark .brand-tile {
+  background: linear-gradient(160deg, #2b2b30 0%, #1b1b1f 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 16px 30px -12px rgba(0, 0, 0, 0.8);
+}
+.dark .brand-tile::after {
+  opacity: 0.06;
+}
+
+/* Page-change canvas (components/studio/canvas-nav.tsx). Sizes are divided by the zoom (--k) so
+   labels and outlines read at a constant size while the frames are small. */
+.studio-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  overflow: hidden;
+  background-color: #e4e4e7;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.14) 1px, transparent 1.3px);
+  background-size: 18px 18px;
+}
+.dark .studio-canvas {
+  background-color: #141416;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1.3px);
+}
+.canvas-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+.canvas-slot {
+  position: absolute;
+  top: 0;
+}
+.canvas-view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--background);
+  box-shadow: 0 0 0 calc(1px / var(--k)) rgba(0, 0, 0, 0.06), 0 calc(24px / var(--k)) calc(60px / var(--k)) calc(-24px / var(--k)) rgba(0, 0, 0, 0.3);
+}
+.is-target .canvas-view {
+  outline: calc(1.5px / var(--k)) solid #3b82f6;
+}
+.canvas-label {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  margin-bottom: calc(8px / var(--k));
+  font-size: calc(12px / var(--k));
+  font-weight: 500;
+  white-space: nowrap;
+  color: #71717a;
+}
+.is-target .canvas-label {
+  color: #3b82f6;
+}
+.canvas-size {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% 0;
+  margin-top: calc(10px / var(--k));
+  padding: calc(3px / var(--k)) calc(6px / var(--k));
+  border-radius: calc(4px / var(--k));
+  background: #3b82f6;
+  color: #fff;
+  font: 500 calc(11px / var(--k)) / 1 var(--font-geist-mono), monospace;
+  white-space: nowrap;
+}
+/* A frozen page copy: shown as it looks at rest, without replaying entrance animations. */
+.canvas-snap,
+.canvas-snap * {
+  animation: none !important;
+  transition: none !important;
+}
+/* Wireframe for a page whose picture hasn't loaded. Sizes are in full-page pixels. */
+.canvas-wire {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 380px;
+  margin: 130px auto 0;
+}
+.canvas-wire > i {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.canvas-wire > b {
+  height: 30px;
+  border-radius: 10px;
+  background: var(--muted);
+}
+.canvas-wire > b.short {
+  width: 60%;
+}
+.canvas-wire > u {
+  height: 160px;
+  border-radius: 22px;
+  background: var(--muted);
+}
+.canvas-mode .agent-layer,
+.canvas-mode .pin-layer,
+.canvas-mode .select-layer {
+  display: none;
+}
+
+/* ---------- Apple-style dock ---------- */
+.dock > ul {
+  background: color-mix(in oklab, white 97%, transparent);
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.12),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.7),
+    0 12px 32px -10px rgba(0, 0, 0, 0.35);
+}
+.dark .dock > ul {
+  background: color-mix(in oklab, #1c1c1e 97%, transparent);
+  box-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.12),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.12),
+    0 12px 32px -10px rgba(0, 0, 0, 0.6);
+}
+.dock-tile {
+  width: var(--s, 44px);
+  height: var(--s, 44px);
+  transition:
+    width 0.14s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.14s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 0.15s;
+}
+.dock-tile:active {
+  filter: brightness(0.82);
+}
+.dock-tile:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* ---------- Portal intro (home, once per session) ---------- */
+.portal-open body {
+  overflow: hidden;
+}
+.portal-open .studio-in,
+.portal-open .studio-object {
+  animation-play-state: paused;
+}
+.portal-skip .portal {
+  display: none;
+}
+@media (scripting: none) {
+  .portal {
+    display: none;
+  }
+}
+.portal-title {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
+  font-weight: 400;
+}
+.portal-frame {
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 45%, rgba(255, 255, 255, 0.22), transparent 70%),
+    repeating-radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px),
+    repeating-radial-gradient(circle at 70% 60%, rgba(0, 0, 0, 0.35) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #4a4a4a, #1a1a1a 85%);
+  box-shadow:
+    inset 0 0 40px rgba(0, 0, 0, 0.8),
+    0 30px 80px rgba(0, 0, 0, 0.9);
+}
+.portal-light {
+  background: linear-gradient(180deg, #ffffff 0%, #f4f4f4 70%, #ffffff 100%);
+  box-shadow:
+    0 0 40px 10px rgba(255, 255, 255, 0.55),
+    0 0 140px 50px rgba(255, 255, 255, 0.18);
+}
+.portal-floor {
+  background:
+    radial-gradient(ellipse 14% 22% at 50% 86%, rgba(255, 255, 255, 0.3), transparent 75%),
+    radial-gradient(ellipse 55% 30% at 50% 88%, rgba(255, 255, 255, 0.08), transparent 75%),
+    linear-gradient(180deg, transparent 58%, rgba(255, 255, 255, 0.025) 58%, transparent 100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portal-light {
+    animation: portal-breathe 4s ease-in-out infinite;
+  }
+  .portal [data-portal-text] {
+    animation: studio-in 1s cubic-bezier(0.2, 0.8, 0.2, 1) both 0.25s;
+  }
+  .portal-door {
+    animation: portal-rise 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+@keyframes portal-breathe {
+  50% {
+    box-shadow:
+      0 0 52px 16px rgba(255, 255, 255, 0.65),
+      0 0 180px 70px rgba(255, 255, 255, 0.22);
+  }
+}
+@keyframes portal-rise {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+
+/* Dock folders open as a fan of items rising out of the folder. */
+@media (prefers-reduced-motion: no-preference) {
+  .fan-item {
+    animation: fan-rise 0.32s cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
+    animation-delay: inherit;
+  }
+}
+@keyframes fan-rise {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--rise, 40px));
+    scale: 0.6;
   }
 }

@@ -14,6 +14,8 @@ export function SectionMap() {
   const [items, setItems] = useState<Item[]>([]);
   const [active, setActive] = useState("");
   const [progress, setProgress] = useState(0);
+  // The outline waits until the full-bleed home cover has mostly scrolled away, so it never sits on it.
+  const [pastCover, setPastCover] = useState(true);
 
   // Collect the current page's sections after each navigation.
   useEffect(() => {
@@ -25,7 +27,7 @@ export function SectionMap() {
     const sections = [...document.querySelectorAll<HTMLElement>("main section[id]")];
     setItems(
       sections
-        .map((s) => ({ id: s.id, label: s.querySelector("h2")?.textContent?.trim() || s.getAttribute("aria-label") || "" }))
+        .map((s) => ({ id: s.id, label: s.querySelector("h2")?.dataset.title || s.querySelector("h2")?.textContent?.trim() || s.getAttribute("aria-label") || "" }))
         .filter((i) => i.label),
     );
     if (!sections.length) return;
@@ -44,6 +46,8 @@ export function SectionMap() {
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       setProgress(max > 0 ? Math.min(1, window.scrollY / max) : 0);
+      const cover = document.querySelector('section[aria-label="Cover"]');
+      setPastCover(!cover || cover.getBoundingClientRect().bottom < window.innerHeight * 0.5);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -60,7 +64,9 @@ export function SectionMap() {
         <div className="h-full origin-left bg-foreground/70 transition-transform duration-150" style={{ transform: `scaleX(${progress})` }} />
       </div>
       {items.length > 1 && (
-        <nav aria-label="On this page" className="fixed top-1/3 right-6 z-30 hidden w-40 2xl:block print:hidden">
+        <nav aria-label="On this page" className={`fixed top-1/3 right-6 z-30 hidden w-40 transition-opacity duration-300 2xl:block print:hidden ${pastCover ? "" : "pointer-events-none opacity-0"}`}
+          inert={!pastCover}
+        >
           <p className="mb-2 font-mono text-[10px] tracking-wide text-muted-foreground uppercase">On this page</p>
           <ul className="space-y-1 border-l">
             {items.map((i) => (

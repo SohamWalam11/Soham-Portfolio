@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { ViewTransition } from "react";
 
 const TABS = [
-  { href: "/", label: "Overview", icon: House },
+  { href: "/overview", label: "Overview", icon: House },
   { href: "/experience", label: "Experience", icon: Briefcase },
   { href: "/projects", label: "Projects", icon: FolderGit2 },
   { href: "/awards", label: "Awards", icon: Award },

@@ -29,6 +29,8 @@ export async function getCrateStats(name: string) {
     version: data.crate.max_version,
     /** When the latest version was published. */
     updated: latest?.created_at ?? data.crate.updated_at,
+    /** Every published version, newest first. */
+    releases: (data.versions ?? []).map((v) => ({ version: v.num, published: v.created_at })),
   };
 }
 
@@ -113,6 +115,79 @@ export function timeAgo(iso: string, now = Date.now()) {
 export async function getContributionTotal(user: string): Promise<number | null> {
   const data = await getJson<{ total: Record<string, number> }>(`https://github-contributions-api.jogruber.de/v4/${user}?y=last`);
   return data?.total?.lastYear ?? null;
+}
+
+/** A published package's live numbers. `downloads` is the headline figure; `period` says what it covers. */
+export type PackageStats = { version?: string; downloads: number | null; period: string; secondary?: string };
+
+/** Live stats for one entry of `published` (data/profile.ts). Returns null when the registry can't be reached. */
+export async function getPackageStats(registry: string, id: string): Promise<PackageStats | null> {
+  switch (registry) {
+    case "crates": {
+      const c = await getCrateStats(id);
+      return c && { version: c.version, downloads: c.downloads, period: "all time", secondary: `${c.recent.toLocaleString("en-US")} in 90 days` };
+    }
+    case "pypi": {
+      const [p, meta] = await Promise.all([getPypiStats(id), getJson<{ info: { version: string } }>(`https://pypi.org/pypi/${id}/json`)]);
+      if (!p) return null;
+      return { version: meta?.info.version, downloads: p.total ?? p.lastMonth, period: p.total != null ? "all time" : "last month", secondary: `${p.lastMonth.toLocaleString("en-US")} last month` };
+    }
+    case "npm": {
+      const [d, meta] = await Promise.all([
+        getJson<{ downloads: number }>(`https://api.npmjs.org/downloads/point/last-year/${id}`),
+        getJson<{ version: string }>(`https://registry.npmjs.org/${id}/latest`),
+      ]);
+      return d && { version: meta?.version, downloads: d.downloads, period: "last year" };
+    }
+    case "vscode":
+      return getVsMarketplace(id);
+    case "openvsx": {
+      const [ns, name] = id.split("/");
+      const d = await getJson<{ version: string; downloadCount: number }>(`https://open-vsx.org/api/${ns}/${name}`);
+      return d && { version: d.version, downloads: d.downloadCount, period: "all time" };
+    }
+    case "hf-model": {
+      const d = await getHfModel(id);
+      return d && { downloads: d.downloads, period: "last 30 days", secondary: `${d.likes} like${d.likes === 1 ? "" : "s"}` };
+    }
+    case "hf-dataset": {
+      const d = await getJson<{ downloads?: number; likes?: number }>(`https://huggingface.co/api/datasets/${id}`);
+      return d && { downloads: d.downloads ?? 0, period: "last 30 days", secondary: `${d.likes ?? 0} like${d.likes === 1 ? "" : "s"}` };
+    }
+    default:
+      return null;
+  }
+}
+
+/** VS Code Marketplace stats. Its public API is POST-only, so the request opts into caching explicitly. */
+async function getVsMarketplace(id: string): Promise<PackageStats | null> {
+  try {
+    const res = await fetch("https://marketplace.visualstudio.com/_apis/public/gallery/extensionquery", {
+      method: "POST",
+      headers: { ...HEADERS, "Content-Type": "application/json", Accept: "application/json;api-version=7.2-preview.1" },
+      // filterType 7 = extension name ("publisher.name"); flags 914 include versions and statistics.
+      body: JSON.stringify({ filters: [{ criteria: [{ filterType: 7, value: id }] }], flags: 914 }),
+      cache: "force-cache",
+      next: { revalidate: DAY },
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      results: { extensions: { versions: { version: string }[]; statistics?: { statisticName: string; value: number }[] }[] }[];
+    };
+    const ext = data.results[0]?.extensions[0];
+    if (!ext) return null;
+    const stat = (name: string) => ext.statistics?.find((s) => s.statisticName === name)?.value;
+    const downloads = stat("downloadCount");
+    const installs = stat("install");
+    return {
+      version: ext.versions[0]?.version,
+      downloads: downloads != null ? Math.round(downloads) : null,
+      period: "all time",
+      secondary: installs != null ? `${Math.round(installs)} install${Math.round(installs) === 1 ? "" : "s"}` : undefined,
+    };
+  } catch {
+    return null;
+  }
 }
 
 /** Latest commit on the most recently pushed public repo (refreshed hourly). */

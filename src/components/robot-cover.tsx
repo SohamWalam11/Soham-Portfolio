@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { IntroOverlay } from "@/components/intro-overlay";
 import { gridSearch, obstacleGrid, rrt, type Cell, type GridAlgo, type Point } from "@/lib/planners";
@@ -13,10 +14,44 @@ const MODES: { id: Mode; label: string }[] = [
   { id: "rrt", label: "RRT" },
 ];
 
+type Agent = "Planner" | "Executor" | "Verifier" | "Reporter";
+const AGENTS: Agent[] = ["Planner", "Executor", "Verifier", "Reporter"];
+type Log = { agent: Agent; text: string; ok?: boolean };
+
+/**
+ * Turns a typed task into a goal cell: "top right", "the middle", "back to the dock".
+ * Deterministic keyword parsing; returns null when no destination is named.
+ */
+function parsePlace(task: string, cols: number, rows: number, home: Cell): { cell: Cell; name: string } | null {
+  const t = task.toLowerCase();
+  if (/\b(dock|home|start|charg\w*|base)\b/.test(t)) return { cell: home, name: "the dock" };
+  const top = /\b(top|up|north|upper)\b/.test(t), bottom = /\b(bottom|down|south|lower)\b/.test(t);
+  const left = /\b(left|west)\b/.test(t), right = /\b(right|east)\b/.test(t);
+  const middle = /\b(middle|centre|center)\b/.test(t);
+  if (!top && !bottom && !left && !right && !middle) return null;
+  const y = top ? 1 : bottom ? rows - 2 : Math.floor(rows / 2);
+  const x = left ? 1 : right ? cols - 2 : Math.floor(cols / 2);
+  const name = [top ? "top" : bottom ? "bottom" : "", left ? "left" : right ? "right" : ""].filter(Boolean).join(" ") || "the middle";
+  return { cell: { x, y }, name };
+}
+
+/** Nearest free cell to `c` (ring search), so a named place inside a wall still resolves. */
+function nearestFree(c: Cell, cols: number, rows: number, blocked: Uint8Array): Cell | null {
+  for (let r = 0; r < Math.max(cols, rows); r++)
+    for (let dy = -r; dy <= r; dy++)
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const x = c.x + dx, y = c.y + dy;
+        if (x >= 0 && y >= 0 && x < cols && y < rows && !blocked[y * cols + x]) return { x, y };
+      }
+  return null;
+}
+
 /**
  * Cover band: a robot plans a path to wherever the cursor is, using A*, Dijkstra, BFS or RRT.
  * Explored cells (or RRT's tree) are drawn faintly so the planners can be compared. Click to add
- * or remove walls. Static when the user prefers reduced motion.
+ * or remove walls. A typed task ("go to the top right") runs a sketch of the ROS2 Agentic Robot's
+ * Planner → Executor → Verifier → Reporter loop. Static when the user prefers reduced motion.
  */
 export function RobotCover({ intro }: { intro?: { name: string; title: string } }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -24,6 +59,9 @@ export function RobotCover({ intro }: { intro?: { name: string; title: string } 
   const [stats, setStats] = useState("");
   const modeRef = useRef<Mode>("astar");
   const replanRef = useRef<() => void>(() => {});
+  const commandRef = useRef<(task: string) => void>(() => {});
+  const [task, setTask] = useState("");
+  const [log, setLog] = useState<Log[]>([]);
 
   useEffect(() => {
     modeRef.current = mode;
@@ -45,6 +83,9 @@ export function RobotCover({ intro }: { intro?: { name: string; title: string } 
     let tree: [Point, Point][] = [];
     let raf = 0;
     let pending = 0; // coalesces cursor-driven replans to one per frame
+    let home: Cell = { x: 1, y: 1 };
+    // While a typed task runs, the cursor doesn't move the goal; the Verifier checks arrival.
+    let mission: { name: string; steps: number; explored: number } | null = null;
 
     const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     const cellOf = (p: Point): Cell => ({ x: Math.floor(p.x), y: Math.floor(p.y) });
@@ -79,7 +120,9 @@ export function RobotCover({ intro }: { intro?: { name: string; title: string } 
       rows = Math.max(4, Math.floor(rect.height / CELL));
       blocked = obstacleGrid(cols, rows);
       robot = { x: 1.5, y: Math.floor(rows / 2) + 0.5 };
+      home = cellOf(robot);
       goal = { x: cols - 2, y: Math.floor(rows / 2) };
+      mission = null;
       blocked[cellOf(robot).y * cols + cellOf(robot).x] = 0;
       blocked[goal.y * cols + goal.x] = 0;
       replan();
@@ -126,6 +169,10 @@ export function RobotCover({ intro }: { intro?: { name: string; title: string } 
         ctx!.setLineDash([]);
         ctx!.globalAlpha = 1;
       }
+      // Dock (the robot's home cell)
+      ctx!.strokeStyle = edge;
+      ctx!.lineWidth = 1;
+      ctx!.strokeRect(home.x * CELL + 1, home.y * CELL + 1, CELL - 2, CELL - 2);
       ctx!.strokeStyle = accent;
       ctx!.lineWidth = 1.5;
       ctx!.strokeRect(goal.x * CELL + 2, goal.y * CELL + 2, CELL - 4, CELL - 4);
@@ -147,9 +194,61 @@ export function RobotCover({ intro }: { intro?: { name: string; title: string } 
           route.shift();
         } else robot = { x: robot.x + (dx / d) * speed, y: robot.y + (dy / d) * speed };
         draw();
-      }
+      } else if (mission) verify();
       raf = requestAnimationFrame(tick);
     }
+
+    // Verifier and Reporter: run once the Executor has nothing left to drive.
+    function verify() {
+      if (!mission) return;
+      const at = cellOf(robot);
+      const arrived = at.x === goal.x && at.y === goal.y;
+      const m = mission;
+      mission = null;
+      setLog((l) => [
+        ...l,
+        { agent: "Verifier", text: arrived ? `At (${at.x}, ${at.y}): goal reached` : `Stopped at (${at.x}, ${at.y}): goal not reached`, ok: arrived },
+        { agent: "Reporter", text: arrived ? `Reached ${m.name} in ${m.steps} steps; ${m.explored} cells explored.` : `Couldn't reach ${m.name}. Remove a wall and try again.`, ok: arrived },
+      ]);
+    }
+
+    // Planner and Executor for a typed task.
+    function command(text: string) {
+      const place = parsePlace(text, cols, rows, home);
+      if (!place) {
+        setLog([{ agent: "Planner", text: 'No destination found. Try "top right", "the middle" or "back to the dock".', ok: false }]);
+        return;
+      }
+      const target = nearestFree(place.cell, cols, rows, blocked);
+      if (!target) {
+        setLog([{ agent: "Planner", text: "Every cell is blocked.", ok: false }]);
+        return;
+      }
+      goal = target;
+      const m = modeRef.current;
+      const label = MODES.find((x) => x.id === m)!.label;
+      const start = cellOf(robot);
+      // Same planners as the cursor mode; RRT routes are continuous, grid routes are cell centres.
+      const plan = m === "rrt" ? rrt(cols, rows, blocked, start, goal) : gridSearch(cols, rows, blocked, start, goal, m);
+      const explored = "visited" in plan ? plan.visited.length : plan.edges.length + 1;
+      const steps = plan.path.length ? plan.path.length - 1 : 0;
+      setLog([
+        { agent: "Planner", text: `Goal: ${place.name} → cell (${goal.x}, ${goal.y})`, ok: true },
+        plan.path.length
+          ? { agent: "Executor", text: `${label}: ${steps}-step route, driving`, ok: true }
+          : { agent: "Executor", text: `${label}: no route found`, ok: false },
+      ]);
+      mission = { name: place.name, steps, explored };
+      replan();
+      if (!plan.path.length || reduced) {
+        // Nothing to drive (or no animation): jump to verification.
+        if (reduced && route.length) robot = route[route.length - 1];
+        route = [];
+        verify();
+        draw();
+      }
+    }
+    commandRef.current = command;
 
     function cellAt(e: MouseEvent) {
       const rect = canvas!.getBoundingClientRect();
@@ -158,7 +257,7 @@ export function RobotCover({ intro }: { intro?: { name: string; title: string } 
     }
     function onMove(e: PointerEvent) {
       const c = cellAt(e);
-      if (!c || blocked[c.y * cols + c.x] || (c.x === goal.x && c.y === goal.y)) return;
+      if (mission || !c || blocked[c.y * cols + c.x] || (c.x === goal.x && c.y === goal.y)) return;
       goal = c;
       if (!pending) pending = requestAnimationFrame(() => {
         pending = 0;
@@ -197,6 +296,7 @@ export function RobotCover({ intro }: { intro?: { name: string; title: string } 
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("click", onClick);
       replanRef.current = () => {};
+      commandRef.current = () => {};
     };
   }, []);
 
@@ -204,6 +304,47 @@ export function RobotCover({ intro }: { intro?: { name: string; title: string } 
     <div className="relative h-24 border-b sm:h-28 print:hidden">
       <canvas ref={canvasRef} className="absolute inset-0 size-full cursor-crosshair" aria-hidden="true" />
       {intro && <IntroOverlay name={intro.name} title={intro.title} />}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (task.trim()) commandRef.current(task.trim());
+        }}
+        className="absolute top-2 left-2 flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-md border bg-background/85 px-2 py-1 font-mono text-[10px] text-muted-foreground backdrop-blur"
+      >
+        <label htmlFor="robot-task" className="hidden sm:inline">
+          task&gt;
+        </label>
+        <input
+          id="robot-task"
+          value={task}
+          onChange={(e) => setTask(e.target.value)}
+          placeholder="go to the top right"
+          aria-label="Give the robot a task, like: go to the top right"
+          className="w-32 bg-transparent text-foreground outline-none placeholder:text-muted-foreground/60 sm:w-40"
+        />
+        <button type="submit" className="rounded border px-1.5 py-0.5 hover:text-foreground">
+          run
+        </button>
+      </form>
+      {log.length > 0 && (
+        <div aria-live="polite" className="absolute top-10 left-2 max-w-[calc(100%-1rem)] rounded-md border bg-background/90 px-2 py-1 font-mono text-[10px] backdrop-blur">
+          <p className="flex gap-1.5">
+            {AGENTS.map((a) => {
+              const entry = log.findLast((l) => l.agent === a);
+              return (
+                <span key={a} className={entry ? (entry.ok === false ? "text-red-600 dark:text-red-400" : "text-foreground") : "text-muted-foreground/50"}>
+                  {a}
+                  {entry ? (entry.ok === false ? " ✗" : " ✓") : ""}
+                </span>
+              );
+            })}
+          </p>
+          <p className="text-muted-foreground">{log[log.length - 1].text}</p>
+          <Link href="/projects/ros2-agentic-robot" className="text-muted-foreground/70 underline underline-offset-2 hover:text-foreground">
+            A sketch of the ROS2 agent loop
+          </Link>
+        </div>
+      )}
       <div className="absolute right-2 bottom-2 flex items-center gap-2 rounded-md border bg-background/85 px-2 py-1 font-mono text-[10px] text-muted-foreground backdrop-blur">
         <div className="flex overflow-hidden rounded border" role="group" aria-label="Path planner">
           {MODES.map((m) => (

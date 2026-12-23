@@ -1,0 +1,33 @@
+import { PostLayout } from "@/components/post-layout";
+import { Demo } from "@/components/demos";
+
+export const metadata = { title: "An in-house interview scorer: as good as Gemini, 73× faster" };
+
+<PostLayout slug="interview-scorer">
+
+JREE includes an AI interview: students answer on camera, and every answer is scored. In production that meant 4,340 answers across 215 interviews. We first scored them with Gemini.
+
+## An in-house scorer
+
+I proposed a scorer that fuses all three signals from the interview: audio, text and camera. During development we tracked a set of designed checks; the scorer went from passing 24 of 85 to passing 75 of 85.
+
+> TODO: describe the designed checks and how the three signals are combined.
+
+## Compared with Gemini
+
+November 2026 benchmark, same answers for both scorers:
+
+- **Ranking:** it put the better answer higher in 100% of 109 pairs (Gemini 97%).
+- **Speed:** under 0.5 s per answer instead of about 18 s.
+- **Voice delivery:** it passed 10 of 10 voice tests, where Gemini passed 7.
+- **Consistency:** the same answer always gets the same score; Gemini's varied by up to 40 points on voice.
+
+<Demo id="jree-scorer" />
+
+> TODO: explain how the ranking score was measured.
+
+## What I learned
+
+> TODO: add the lessons, and what is still hard.
+
+</PostLayout>
