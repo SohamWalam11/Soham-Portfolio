@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowRight, ArrowUpRight, FileDown, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, FileDown, X } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
+import { TechIcon } from "@/components/tech-icon";
 import { DEMOS } from "@/components/demos";
 import { StudioFooter, WORK } from "@/components/studio/chrome";
 import { ProjectCover } from "@/components/studio/project-cover";
@@ -67,6 +68,7 @@ export default async function ProjectPage({ params }: Props) {
           <div className="studio-in mt-7 flex flex-wrap gap-2" style={{ "--d": 3 } as React.CSSProperties}>
             {p.links?.map((l) => (
               <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full bg-muted px-3.5 py-1.5 text-sm font-medium transition-colors hover:bg-foreground hover:text-background">
+                <LinkMark label={l.label} />
                 {l.label} <ArrowUpRight className="size-3.5" />
               </a>
             ))}
@@ -76,7 +78,8 @@ export default async function ProjectPage({ params }: Props) {
           </div>
           <ul data-layer="Stack" className="studio-in mt-5 flex flex-wrap gap-1.5" style={{ "--d": 3 } as React.CSSProperties}>
             {p.stack.map((s) => (
-              <li key={s} className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+              <li key={s} className="flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                <TechIcon name={s} className="size-3" />
                 {s}
               </li>
             ))}
@@ -135,27 +138,40 @@ export default async function ProjectPage({ params }: Props) {
           <>
             <Section eyebrow="What shipped" title={p.flow.title} />
             <div className={`${wide} mt-6`}>
-              <ol data-layer="Diagram" className="grid gap-3 rounded-[28px] bg-muted p-3 sm:p-5 md:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
-                {p.flow.steps.map((s, i) => (
-                  <li key={s.label} className="relative rounded-2xl bg-background p-4 shadow-sm">
-                    <span className="font-mono text-xs text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
-                    <p className="mt-1 font-medium">{s.label}</p>
-                    {s.parts ? (
-                      <ul className="mt-3 flex flex-wrap gap-1">
-                        {s.parts.map((part) => (
-                          <li key={part} className="rounded-md bg-muted px-1.5 py-0.5 text-xs">
-                            {part}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      s.detail && <p className="mt-1 text-sm leading-snug text-muted-foreground">{s.detail}</p>
-                    )}
-                    {i < p.flow!.steps.length - 1 && (
-                      <ArrowRight aria-hidden="true" className="absolute top-1/2 -right-[0.6rem] z-10 hidden size-4 -translate-y-1/2 text-muted-foreground md:block" />
-                    )}
-                  </li>
-                ))}
+              <ol data-layer="Diagram" className="grid gap-x-3 gap-y-5 rounded-[28px] bg-muted p-3 sm:p-5 md:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
+                {p.flow.steps.map((s, i) => {
+                  const last = i === p.flow!.steps.length - 1;
+                  return (
+                    <li key={s.label} className="flex flex-col">
+                      {/* Rail: numbered stop joined to the next one */}
+                      <div aria-hidden="true" className="mb-3 flex items-center gap-2 px-1">
+                        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-foreground font-mono text-[11px] text-background">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                        {!last && (
+                          <>
+                            <span className="hidden h-px flex-1 bg-foreground/20 md:block" />
+                            <ArrowRight className="-ml-2 hidden size-3.5 shrink-0 text-foreground/40 md:block" />
+                          </>
+                        )}
+                      </div>
+                      <div className="flex flex-1 flex-col rounded-2xl bg-background p-4 shadow-sm ring-1 ring-black/5 dark:ring-white/10">
+                        <p className="font-medium leading-tight">{s.label}</p>
+                        {s.detail && <p className="mt-1 text-[13px] leading-snug text-muted-foreground">{s.detail}</p>}
+                        {s.parts && (
+                          <ul className="mt-3 space-y-1.5 border-t pt-3">
+                            {s.parts.map((part) => (
+                              <li key={part} className="flex gap-2 text-[13px] leading-snug">
+                                <Check aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                                {part}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
               </ol>
             </div>
           </>
@@ -240,29 +256,39 @@ export default async function ProjectPage({ params }: Props) {
 
         {/* ---------- What broke ---------- */}
         {p.incidents && (
-          <Section eyebrow="What broke" title="Problems from production, and the fix">
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {p.incidents.map((n) => (
-                <li key={n.title} data-layer={n.title} className="rounded-2xl bg-muted p-4 text-sm leading-snug">
-                  <p className="font-medium">{n.title}</p>
-                  <p className="mt-3 flex gap-2 text-muted-foreground">
-                    <span className="mt-1 size-2 shrink-0 rounded-full bg-[#ef4444]" aria-hidden="true" />
-                    <span>
-                      <span className="sr-only">Problem: </span>
+          <>
+            <Section eyebrow="What broke" title="Problems from production, and the fix" />
+            <div className={`${wide} mt-6`}>
+            <ul className="grid gap-3 rounded-[28px] bg-muted p-3 sm:grid-cols-2 sm:p-5">
+              {p.incidents.map((n, i) => (
+                <li
+                  key={n.title}
+                  data-layer={n.title}
+                  className="flex flex-col overflow-hidden rounded-2xl bg-background text-sm leading-snug shadow-sm ring-1 ring-black/5 dark:ring-white/10"
+                >
+                  <div className="flex items-baseline gap-2 px-4 pt-4">
+                    <span className="font-mono text-xs text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
+                    <h3 className="font-medium">{n.title}</h3>
+                  </div>
+                  <div className="flex flex-1 gap-2.5 px-4 pt-3 pb-4">
+                    <X aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-red-500" />
+                    <p className="text-muted-foreground">
+                      <span className="font-medium text-foreground">Problem. </span>
                       {n.problem}
-                    </span>
-                  </p>
-                  <p className="mt-2 flex gap-2">
-                    <span className="mt-1 size-2 shrink-0 rounded-full bg-[#22c55e]" aria-hidden="true" />
-                    <span>
-                      <span className="sr-only">Fix: </span>
+                    </p>
+                  </div>
+                  <div className="flex gap-2.5 border-t border-emerald-600/15 bg-emerald-50 px-4 py-3 dark:bg-emerald-950/30">
+                    <Check aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <p>
+                      <span className="font-medium">Fix. </span>
                       {n.fix}
-                    </span>
-                  </p>
+                    </p>
+                  </div>
                 </li>
               ))}
             </ul>
-          </Section>
+            </div>
+          </>
         )}
 
         {/* ---------- Notes ---------- */}
@@ -423,4 +449,18 @@ function Metrics({ card }: { card: NonNullable<Project["evals"]>[number] }) {
       })}
     </ul>
   );
+}
+
+/** Registry logos that aren't in simple-icons, as image files. */
+const LINK_IMAGES: Record<string, string> = {
+  "crates.io": "/logos/cargo.png",
+  "VS Code Marketplace": "/logos/vscode-marketplace.svg",
+};
+
+/** The logo for a project link (GitHub, PyPI, crates.io…), if there is one. */
+function LinkMark({ label }: { label: string }) {
+  const img = LINK_IMAGES[label];
+  // eslint-disable-next-line @next/next/no-img-element
+  if (img) return <img src={img} alt="" className="size-3.5 object-contain" />;
+  return <TechIcon name={label} className="size-3.5" />;
 }

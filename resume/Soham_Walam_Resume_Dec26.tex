@@ -107,15 +107,32 @@
 
     \item Built \textbf{Riya}, a help chatbot grounded in JREE's help content and the student's own result; on an 82-question labelled eval (from 10,900 real user questions), hybrid BM25 + MiniLM search raised Recall@5 from 91.5\% to \textbf{96.3\%} and MRR@10 from 0.75 to 0.85, cutting prompt context 95\%.
 
-    \item Proposed an in-house interview scorer fusing audio, text and camera signals (designed-check passes 24/85 $\rightarrow$ 75/85) that matched Gemini on ranking (99\% vs 97\%) at \textbf{0.24\,s vs 17.6\,s} per answer and caught 10/11 voice-delivery issues vs Gemini's 7/11.
+    \item Built an in-house interview engine to replace Gemini API scoring (v2: rubric-factor scoring of text and audio, answer gates, Hinglish handling), running in shadow mode beside Gemini; in a Nov 2026 benchmark it ranked 100\% of 109 answer pairs correctly (Gemini 97\%), passed 10/10 voice tests (Gemini 7/10) and scored in \textbf{under 0.5\,s vs $\sim$18\,s}, with no student data leaving JREE's servers.
 
-    \item Hardened the platform after a 72-finding security audit: peppered password hashes, token-bucket rate limits, a Cloudflare Worker edge with per-IP limits and nightly encrypted Postgres backups; load-tested the exam to find its concurrency ceiling and wrote a staged scaling plan.
+    \item Fixed the confirmed findings of a 72-finding security audit (0 critical, 3 high): purpose-scoped tokens so reset and invite links can't act as logins, college data-scope checks, server-only interview transcripts.
+
+    \item Redesigned password storage: HMAC-SHA256 with a server-held pepper before bcrypt (a stolen database alone can't be cracked offline; lifts bcrypt's 72-byte cap), versioned \texttt{pep1\$} hashes and silent upgrade of old hashes on login.
+
+    \item Put a \textbf{Cloudflare Worker} in front of the FastAPI backend with per-IP edge limits on logins and code sends (30--120/min), real client IP passed via a shared secret checked in constant time, and Turnstile bot checks on sign-up; moved app limits to Postgres token buckets (OTP: 3, then a 1-hour lockout).
+
+    \item Load-tested the exam: found a ceiling of $\sim$16--20 req/s ($\sim$100 concurrent students) set by a 12-connection DB pool, and wrote a staged plan to scale to tens of thousands.
 
     \item Designed college onboarding (AISHE and GSTIN verification, principal and sales review, consent-based invitations, MoU e-signing on Xodo Sign) and exam integrity (rule-based certification, proctoring signals, per-microphone noise thresholds, voice and identity gates, a locked desktop exam app).
 
     \item Improved reliability with power-cut exam recovery and interview video uploads to S3; integrated a signed partner webhook with retries, Razorpay with UPI reconciliation and SSO to SahiCareer; built an import pipeline mapping \textbf{35.9k+ questions} to the exam blueprint and college reports in PDF, Excel and Power BI.
 
     \item Shipped features with Claude Code as the default workflow; kept the project's agent rules and caught agent mistakes by testing each commit in isolation.
+\end{itemize}
+
+\textbf{Artificial Intelligence Intern}
+\hfill Jan 2026 -- Jun 2026\\
+\textit{Choice TechLab}
+\hfill Mumbai
+
+\begin{itemize}
+    \item Built a production RAG backend for regulatory intelligence on AWS: an ingestion pipeline for \textbf{3,581 SEBI documents} (S3, Textract, Step Functions, ECS/Fargate) for OCR, validation, metadata extraction, chunking and embeddings.
+
+    \item Designed vector + graph retrieval (Milvus, Amazon Neptune) with reranking and retrieval $\rightarrow$ reasoning $\rightarrow$ validation $\rightarrow$ citation workflows on Amazon Bedrock; added an ElastiCache Redis top-k cache to cut repeated vector searches.
 \end{itemize}
 
 \textbf{AI \& ML Intern}
@@ -130,7 +147,7 @@
 \end{itemize}
 
 % ---------- OPEN SOURCE ----------
-\section{Open-Source Contributions}
+\section{Open Source}
 
 \textbf{ROSFix (Published Rust Crate)} |
 \textit{Rust, Rayon, Static Analysis, ROS2} |
@@ -140,11 +157,26 @@
 \hfill 2026
 
 \begin{itemize}
-    \item Published a Rust static-analysis and auto-fix CLI for ROS2 (v0.3.2 on crates.io, PyPI and Docker; \textbf{2,900+ PyPI downloads} in the last month) with \textbf{139 rules in 23 agents}, detecting QoS drift, deadlocks, real-time allocation, lifecycle, launch-graph and security issues.
+    \item Published a Rust static-analysis and auto-fix CLI for ROS2 (v0.3.2 on crates.io, PyPI and Docker; \textbf{3,300+ downloads}: 3,027 PyPI, 175 crates.io, 124 Open VSX) with \textbf{139 rules in 23 agents}, detecting QoS drift, deadlocks, real-time allocation, lifecycle, launch-graph and security issues.
 
     \item Built parallel scanning, verified auto-fixes, SARIF CI reporting, a GitHub Action, an LSP server with a VS Code extension (Marketplace and Open VSX) and an MCP server; benchmarked on \textbf{38,917 files} across 12 ROS2 repositories at 18.68\,ms/file, detecting \textbf{161/161} injected faults.
 
     \item Shipped a 1.3\,KB learned fix ranker compiled into the binary (\textbf{69.5\%} vs 54.1\% lexical accuracy, 4$\times$ fewer wrong picks); mined a real-only repair dataset of \textbf{2,022 fixes} from 536 projects, published on Hugging Face; a field study of 826 ROS2 Jazzy repositories found real bugs in webots\_ros2, flexbe and py\_trees\_ros.
+\end{itemize}
+
+\textbf{HostBound (Rust Crate + PyPI)} |
+\textit{Rust, Wasmtime, WebAssembly, WASI, MCP} |
+\href{https://github.com/SohamWalam11/HostBound}{\underline{GitHub}} |
+\href{https://crates.io/crates/hostbound}{\underline{Crates.io}} |
+\href{https://pypi.org/project/hostbound/}{\underline{PyPI}}
+\hfill 2026
+
+\begin{itemize}
+    \item Built a Rust library, CLI and Python package that runs untrusted WebAssembly on Wasmtime with the guest's cost to the host bounded: CPU fuel, a timeout that also stops blocked WASI calls, and one byte budget shared by guest memory, tables and host allocations.
+
+    \item Shipped \textit{hostile}, a suite of 22 attack guests: HostBound contains \textbf{22/22}, where a typical Wasmtime embedding, Extism and boxwren each contain 16/22; \textbf{16--17\,$\mu$s} p50 per precompiled run, and no WASI test program broken by the strict defaults.
+
+    \item Runs as an MCP server so AI agents can execute code they wrote under hard limits, with signed run receipts and exact replay.
 \end{itemize}
 
 \textbf{HacktoberFest 2025} |
@@ -154,7 +186,7 @@
 \begin{itemize}
     \item Merged HEX$\leftrightarrow$RGBA color conversion utilities, validation APIs, docs and unit tests into Roboflow's Supervision CV library.
 
-    \item Optimized Mamba2 by replacing intermediate tensor ops with \texttt{einsum}, cutting inference memory overhead.
+    \item Proposed a Mamba2 change in Hugging Face Transformers replacing intermediate tensor broadcasts with \texttt{einsum} to cut inference memory (PR closed, not merged).
 \end{itemize}
 
 % ---------- TECHNICAL SKILLS ----------

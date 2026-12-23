@@ -509,7 +509,7 @@ export const projects: Project[] = [
     tagline: "A live job-readiness platform: onboarding, proctored exams, AI interviews and certificates.",
     year: "2026",
     kind: "Work · EduBridge Learning",
-    stack: ["FastAPI", "Next.js", "PostgreSQL", "AWS S3", "RAG", "Razorpay", "Power BI"],
+    stack: ["FastAPI", "Next.js", "PostgreSQL", "AWS S3", "Cloudflare Workers", "RAG", "Razorpay", "Power BI"],
     description: [
       "Built core parts of JREE through its production release: college onboarding, proctored exam, AI interview, certificates and portals.",
       "In production (Aug–Dec 2026) it served 4 colleges, examined 4,528 students and scored 4,340 answers across 215 AI interviews.",
@@ -582,6 +582,26 @@ export const projects: Project[] = [
         problem: "While shipping with Claude Code, an agent put a hunk of code in the wrong place.",
         fix: "Testing commits in isolation caught it, and the failure was reported to the team alongside the project's agent rules.",
       },
+      {
+        title: "A security audit before scale",
+        problem: "An audit raised 72 findings (0 critical, 3 high): reset and invite links that could act as logins, missing college data-scope checks, and interview transcripts reachable from the browser.",
+        fix: "Fixed the confirmed findings: purpose-scoped tokens, college data-scope checks on every query, and server-only transcripts.",
+      },
+      {
+        title: "Passwords in a stolen database",
+        problem: "Plain bcrypt hashes can be cracked offline by anyone who copies the database, and bcrypt ignores input past 72 bytes.",
+        fix: "HMAC-SHA256 with a server-held pepper before bcrypt, versioned hashes, and old hashes upgraded silently at the next login.",
+      },
+      {
+        title: "Login and OTP abuse",
+        problem: "Login and code-send endpoints were open to bots and brute force, and limits applied inside the app arrive after the backend has already done the work.",
+        fix: "A Cloudflare Worker in front of FastAPI with per-IP limits at the edge and Turnstile on sign-up; Postgres token buckets in the app, with a lockout after repeated OTP failures.",
+      },
+      {
+        title: "How many students at once?",
+        problem: "A load test of the exam found a ceiling of about 16–20 requests a second, roughly 100 concurrent students, set by a 12-connection database pool.",
+        fix: "A staged scaling plan, step by step, toward tens of thousands of students.",
+      },
     ],
     flow: {
       title: "The student journey",
@@ -632,6 +652,13 @@ export const projects: Project[] = [
         heading: "Reliability in production",
         body: [
           "Power-cut exam recovery and 30-second interview video uploads to S3. A signed partner result webhook with retries, Razorpay with UPI reconciliation, and SSO to SahiCareer.",
+        ],
+      },
+      {
+        heading: "Security and scale",
+        body: [
+          "Cloudflare Worker at the edge: per-IP limits on logins and code sends, Turnstile bot checks on sign-up, and a real client IP the backend trusts only when the Worker proves it sent it. Inside the app, Postgres token buckets with an OTP lockout.",
+          "Passwords are peppered with HMAC-SHA256 before bcrypt, so a stolen database alone can't be cracked offline. Confirmed findings from a 72-finding audit (0 critical, 3 high) are fixed, and a load test set the scaling plan.",
         ],
       },
       {

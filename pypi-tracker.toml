@@ -1,0 +1,16 @@
+# PyPI download history for the portfolio, kept by .github/workflows/pypi-stats.yml.
+# pypistats.org only keeps ~180 days; the CSVs in stats/data are the permanent record. Don't delete them.
+packages = ["rosfix"]
+
+[reports]
+rolling_days = [30]
+calendar = []
+historical = []
+summary = true
+aggregate = false
+
+[storage]
+directory = "stats/data"
+
+[output]
+directory = "stats/public"

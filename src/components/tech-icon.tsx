@@ -5,6 +5,8 @@ import {
   Bot,
   Brain,
   ClipboardCheck,
+  Code2,
+  Cpu,
   Cloud,
   Database,
   FileSearch,
@@ -36,6 +38,8 @@ const ICONS: Record<string, string | LucideIcon> = {
   SQL: Database,
   Kotlin: "kotlin",
   FastAPI: "fastapi",
+  "Cloudflare Workers": "cloudflareworkers",
+  Cloudflare: "cloudflare",
   "Next.js": "nextdotjs",
   React: "react",
   "Node.js": "nodedotjs",
@@ -98,6 +102,22 @@ const ICONS: Record<string, string | LucideIcon> = {
   Streamlit: "streamlit",
   EDA: BarChart3,
   "A/B Testing": Gauge,
+  // Project stacks
+  WebAssembly: "webassembly",
+  Wasmtime: "webassembly",
+  WASI: "webassembly",
+  MCP: "modelcontextprotocol",
+  Rayon: Cpu,
+  LSP: Code2,
+  // Project links
+  GitHub: "github",
+  "Source on GitHub": "github",
+  "Hugging Face": "huggingface",
+  PyPI: "pypi",
+  "Open VSX": "openvsx",
+  npm: "npm",
+  "docs.rs": "docsdotrs",
+  "dev.to": "devdotto",
 };
 
 /** Near-black brand colors vanish in dark mode; render those with currentColor instead. */
