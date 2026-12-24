@@ -1,11 +1,11 @@
 {
   "package": "rosfix",
   "report": "summary",
-  "as_of": "2026-12-02",
+  "as_of": "2026-12-23",
   "earliest_date": "2026-11-25",
-  "latest_date": "2026-12-02",
-  "recorded_downloads": 671,
-  "recorded_days": 7,
+  "latest_date": "2026-12-23",
+  "recorded_downloads": 3055,
+  "recorded_days": 28,
   "missing_days": 1,
   "gaps": [
     {
