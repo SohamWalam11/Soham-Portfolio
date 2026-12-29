@@ -1,30 +1,26 @@
 {
   "package": "rosfix",
   "report": "last-30-days",
-  "as_of": "2026-12-27",
+  "as_of": "2026-12-28",
   "period": {
-    "start": "2026-11-28",
-    "end": "2026-12-27",
+    "start": "2026-11-29",
+    "end": "2026-12-28",
     "days": 30
   },
-  "downloads": 2950,
+  "downloads": 2944,
   "recorded_days": 29,
   "missing_days": 1,
   "complete": false,
   "previous": {
-    "start": "2026-10-29",
-    "end": "2026-11-27",
+    "start": "2026-10-30",
+    "end": "2026-11-28",
     "days": 30,
-    "downloads": 216,
-    "recorded_days": 3,
-    "missing_days": 27,
+    "downloads": 232,
+    "recorded_days": 4,
+    "missing_days": 26,
     "complete": false
   },
   "observations": [
-    {
-      "date": "2026-11-28",
-      "downloads": 16
-    },
     {
       "date": "2026-11-29",
       "downloads": null
@@ -140,6 +136,10 @@
     {
       "date": "2026-12-27",
       "downloads": 9
+    },
+    {
+      "date": "2026-12-28",
+      "downloads": 10
     }
   ]
 }
